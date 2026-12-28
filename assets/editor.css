@@ -1,0 +1,21 @@
+/**
+ * inCalendar in the block editor, outside the canvas: the event's panels in the
+ * document sidebar and the details block's inspector. Loaded on event screens
+ * only. The canvas itself takes frontend.css.
+ */
+
+/* The fields of a panel: a column with room between them. */
+.incalendar-event-fields {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* A group inside the column (the weekdays): closer together, under its note. */
+.incalendar-event-fields--tight {
+	gap: 4px;
+}
+
+.incalendar-event-fields__note {
+	margin: 0 0 4px;
+}

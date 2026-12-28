@@ -1,0 +1,182 @@
+/**
+ * Events → Attendees, beside the admin design system (incalendar-admin.css):
+ * the filters, the counts, the views, the list of attendees with its actions,
+ * and the form that adds a registration. At phone width each attendee is a
+ * card. A registration that cannot be changed now says so beside its one
+ * action. What an add-on adds to the screen has its own stylesheet, which it
+ * enqueues (incalendar_attendees_assets).
+ */
+
+/* The actions need the script: without it they are not drawn, and a note says so. */
+.incalendar-attendees:not(.has-script) [data-incalendar-script-only] {
+	display: none;
+}
+
+.incalendar-attendees__filters .incalendar-fields__actions {
+	margin-block-start: var(--incalendar-a-4);
+}
+
+.incalendar-admin .incalendar-attendees__dates {
+	margin: 0;
+	color: var(--incalendar-a-ink);
+}
+
+.incalendar-admin .incalendar-attendees__overbooked {
+	margin: var(--incalendar-a-3) 0 0;
+	color: var(--incalendar-a-danger);
+	font-weight: 600;
+}
+
+.incalendar-admin .incalendar-attendees__overbooked[hidden] {
+	display: none;
+}
+
+.incalendar-admin .incalendar-attendees__views {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--incalendar-a-1) var(--incalendar-a-4);
+	margin: 0 0 var(--incalendar-a-3);
+	padding: 0;
+	list-style: none;
+}
+
+/* The gap stands for the space between the label and its count, which a flex box drops. */
+.incalendar-admin .incalendar-attendees__views a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25em;
+	min-height: 44px;
+}
+
+.incalendar-admin .incalendar-attendees__views a[aria-current="page"] {
+	color: var(--incalendar-a-ink);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.incalendar-attendees__bulk {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--incalendar-a-2);
+}
+
+.incalendar-admin .incalendar-attendees__bulk .incalendar-input {
+	width: auto;
+}
+
+.incalendar-admin .incalendar-attendees__table .incalendar-attendees__pick {
+	width: 2.5rem;
+}
+
+/* The header's select-all box sits in a td, as in WordPress's lists: it takes the header's background too. */
+.incalendar-admin .incalendar-attendees__table thead td {
+	background: var(--incalendar-a-bg-alt);
+}
+
+.incalendar-admin .incalendar-table .incalendar-attendees__name {
+	color: var(--incalendar-a-ink);
+	font-weight: 600;
+}
+
+.incalendar-admin .incalendar-attendees__email,
+.incalendar-admin .incalendar-attendees__source {
+	display: block;
+	color: var(--incalendar-a-body);
+	font-size: 12px;
+	font-weight: 400;
+	overflow-wrap: anywhere;
+}
+
+.incalendar-admin .incalendar-attendees__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: var(--incalendar-a-1) var(--incalendar-a-2);
+}
+
+.incalendar-admin .incalendar-attendees__actions .incalendar-danger {
+	text-align: start;
+}
+
+.incalendar-admin .incalendar-attendees__pages {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--incalendar-a-3);
+	margin-block-start: var(--incalendar-a-4);
+}
+
+.incalendar-attendees__seat + .incalendar-attendees__seat {
+	margin-block-start: var(--incalendar-a-3);
+}
+
+.incalendar-admin .incalendar-attendees__add-status {
+	margin: var(--incalendar-a-3) 0 0;
+	color: var(--incalendar-a-danger);
+	font-weight: 600;
+}
+
+/* A registration that cannot be changed now: why, beside "Resend confirmation". */
+.incalendar-admin .incalendar-attendees__frozen {
+	display: inline-block;
+	color: var(--incalendar-a-body);
+	font-size: 12px;
+}
+
+/* A request on its way: its buttons wait. */
+.incalendar-admin [aria-busy="true"] button {
+	opacity: 0.6;
+	pointer-events: none;
+}
+
+@media (max-width: 782px) {
+	/* A card per attendee: the name and what the state column holds on one line, the rest under them. */
+	.incalendar-admin .incalendar-attendees__table {
+		min-width: 0;
+	}
+
+	.incalendar-admin .incalendar-attendees__table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.incalendar-admin .incalendar-attendees__table tr {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--incalendar-a-2) var(--incalendar-a-3);
+		padding: var(--incalendar-a-4);
+		border-block-end: 1px solid var(--incalendar-a-divider);
+	}
+
+	.incalendar-admin .incalendar-attendees__table th,
+	.incalendar-admin .incalendar-attendees__table td {
+		display: block;
+		padding: 0;
+		border: 0;
+		background: transparent;
+	}
+
+	.incalendar-admin .incalendar-attendees__table .incalendar-attendees__name {
+		flex: 1 1 10rem;
+	}
+
+	.incalendar-admin .incalendar-attendees__table .incalendar-attendees__ticket,
+	.incalendar-admin .incalendar-attendees__table .incalendar-attendees__registrant,
+	.incalendar-admin .incalendar-attendees__table .incalendar-attendees__when,
+	.incalendar-admin .incalendar-attendees__table .incalendar-attendees__actions {
+		flex: 1 1 100%;
+	}
+}
+
+/* The counts are short numbers: two tiles a row keep them above the list on a phone,
+   where the design system gives each tile a row of its own. */
+@media (max-width: 480px) {
+	.incalendar-admin.incalendar-attendees .incalendar-tiles {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}

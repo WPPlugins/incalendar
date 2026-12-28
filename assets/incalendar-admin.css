@@ -1,0 +1,1596 @@
+/**
+ * inCalendar admin pages: Settings and Migrate under Events.
+ *
+ * Loaded only on those pages. The colors are inCalendar's own (tests/free/admin-brand.test.mjs
+ * says which, and checks their contrast): ink on paper, square, outlined, on hard shadows. The type
+ * is the WordPress admin's font stack; the titles are in the computer's own serif.
+ * The file holds only the components these pages use.
+ */
+
+.incalendar-admin {
+	--incalendar-a-brand: #3a4fc8;
+	--incalendar-a-brand-hover: #2a3a9c;
+	/* The main action, and what is chosen among several: both carry ink. */
+	--incalendar-a-accent: #f26b3a;
+	--incalendar-a-accent-hover: #f58259;
+	--incalendar-a-chosen: #f5dc3d;
+	/* The band at the top of a page. */
+	--incalendar-a-header: #fff1e0;
+	--incalendar-a-header-ink: #33211c;
+	--incalendar-a-header-muted: #5c4640;
+	--incalendar-a-bg: #fff8ef;
+	--incalendar-a-bg-alt: #fbeddc;
+	--incalendar-a-surface: #fff;
+	--incalendar-a-ink: #33211c;
+	--incalendar-a-body: #5c4640;
+	/* The outline of a card, a table and a button; the divider is for the rows inside one. */
+	--incalendar-a-line: #33211c;
+	--incalendar-a-divider: #ead9c7;
+	/* Input borders need 3:1 against the card; the divider is too light for that. */
+	--incalendar-a-field-border: #8a7166;
+	--incalendar-a-danger: #a32d2d;
+	--incalendar-a-danger-hover: #8a2424;
+	--incalendar-a-danger-bg: #fdecec;
+	--incalendar-a-success: #14532d;
+	--incalendar-a-success-bg: #e6f4ea;
+
+	--incalendar-a-display: ui-serif, Georgia, Cambria, "Times New Roman", serif;
+
+	--incalendar-a-radius-pill: 0;
+	--incalendar-a-radius-card: 0;
+	--incalendar-a-radius-input: 0;
+	--incalendar-a-radius-tile: 0;
+	--incalendar-a-shadow: 4px 4px 0 #f0dcc6;
+
+	/* Spacing scale. */
+	--incalendar-a-1: 4px;
+	--incalendar-a-2: 8px;
+	--incalendar-a-3: 12px;
+	--incalendar-a-4: 16px;
+	--incalendar-a-5: 20px;
+	--incalendar-a-6: 24px;
+	--incalendar-a-7: 32px;
+
+	--incalendar-a-speed: 150ms;
+
+	/* Full width of the admin content area; grids inside keep line lengths comfortable. */
+	margin-block-end: var(--incalendar-a-7);
+	border: 1px solid var(--incalendar-a-line);
+	border-radius: var(--incalendar-a-radius-card);
+	background: var(--incalendar-a-bg);
+	color: var(--incalendar-a-ink);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.incalendar-admin p {
+	font-size: inherit;
+	line-height: inherit;
+}
+
+.incalendar-admin a {
+	color: var(--incalendar-a-brand);
+	text-underline-offset: 3px;
+}
+
+.incalendar-admin a:hover {
+	color: var(--incalendar-a-brand-hover);
+}
+
+/* Icons on this page are boxed: block-level with an explicit size, centred by their flex or grid parent. */
+.incalendar-ui-icon {
+	display: block;
+	flex: none;
+	width: 20px;
+	height: 20px;
+	vertical-align: top;
+}
+
+/* Focus: WordPress draws a blue ring with box-shadow; this page uses an outline in its own colors. */
+
+.incalendar-admin a:focus,
+.incalendar-admin button:focus,
+.incalendar-admin summary:focus {
+	box-shadow: none;
+}
+
+.incalendar-admin a:focus-visible,
+.incalendar-admin button:focus-visible,
+.incalendar-admin summary:focus-visible,
+.incalendar-admin [role="tabpanel"]:focus-visible,
+.incalendar-admin input:focus,
+.incalendar-admin select:focus,
+.incalendar-admin textarea:focus {
+	outline: 2px solid var(--incalendar-a-brand);
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/* Header. */
+
+.incalendar-admin__header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--incalendar-a-4) var(--incalendar-a-6);
+	padding: var(--incalendar-a-6) var(--incalendar-a-7);
+	border-block-end: 1px solid var(--incalendar-a-line);
+	background: var(--incalendar-a-header);
+	color: var(--incalendar-a-header-ink);
+}
+
+/* The mark sits before the title, and spans the title and the tagline. */
+.incalendar-admin__brand {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	column-gap: var(--incalendar-a-4);
+	min-width: 0;
+}
+
+.incalendar-admin__brand::before {
+	grid-row: 1 / span 2;
+	width: 40px;
+	height: 40px;
+	background: url(mark.svg?v=f58cbac6) center / contain no-repeat;
+	content: "";
+}
+
+.incalendar-admin__brand > * {
+	grid-column: 2;
+}
+
+.incalendar-admin .incalendar-admin__header h1 {
+	margin: 0;
+	padding: 0;
+	color: var(--incalendar-a-header-ink);
+	font-family: var(--incalendar-a-display);
+	font-size: 28px;
+	font-weight: 500;
+	letter-spacing: -0.01em;
+	line-height: 1.2;
+}
+
+.incalendar-admin .incalendar-admin__tagline {
+	margin: var(--incalendar-a-1) 0 0;
+	color: var(--incalendar-a-header-muted);
+}
+
+.incalendar-admin__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--incalendar-a-3) var(--incalendar-a-5);
+}
+
+.incalendar-admin .incalendar-admin__status {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--incalendar-a-2);
+	margin: 0;
+	color: var(--incalendar-a-header-ink);
+	font-size: 13px;
+}
+
+.incalendar-admin__status .incalendar-ui-icon {
+	width: 16px;
+	height: 16px;
+}
+
+/* Body. */
+
+.incalendar-admin__body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--incalendar-a-6);
+	padding: var(--incalendar-a-6) var(--incalendar-a-7) var(--incalendar-a-7);
+}
+
+/* Notices other plugins print, which WordPress moves below the header. */
+.incalendar-admin > .notice,
+.incalendar-admin > div.updated,
+.incalendar-admin > div.error {
+	margin: var(--incalendar-a-6) var(--incalendar-a-7) 0;
+}
+
+.incalendar-settings {
+	display: flex;
+	flex-direction: column;
+	gap: var(--incalendar-a-6);
+	margin: 0;
+}
+
+/* Tabs. The bar is revealed by the script; without it every panel shows, stacked under its heading. */
+
+/* On narrow screens the tabs wrap onto a second row rather than scroll out of sight. */
+.incalendar-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--incalendar-a-1);
+	margin-block-end: calc(-1 * var(--incalendar-a-2));
+	border-block-end: 1px solid var(--incalendar-a-line);
+}
+
+.incalendar-tabs[hidden] {
+	display: none;
+}
+
+.incalendar-tab {
+	display: inline-flex;
+	flex: none;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	margin: 0;
+	padding: 0 var(--incalendar-a-5);
+	border: 0;
+	border-block-end: 3px solid transparent;
+	border-radius: var(--incalendar-a-radius-tile) var(--incalendar-a-radius-tile) 0 0;
+	background: none;
+	color: var(--incalendar-a-body);
+	font: inherit;
+	font-size: 15px;
+	font-weight: 500;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color var(--incalendar-a-speed) ease, border-color var(--incalendar-a-speed) ease, color var(--incalendar-a-speed) ease;
+}
+
+/* Reserves the width of the bold label, so selecting a tab moves nothing. Hidden from assistive technology. */
+.incalendar-tab::after {
+	content: attr(data-incalendar-label);
+	content: attr(data-incalendar-label) / "";
+	height: 0;
+	overflow: hidden;
+	font-weight: 600;
+	visibility: hidden;
+}
+
+.incalendar-tab:hover {
+	background: var(--incalendar-a-bg-alt);
+	color: var(--incalendar-a-ink);
+}
+
+/* Filled, framed and underlined: the frame is drawn inside, so choosing a tab moves nothing. */
+.incalendar-tab[aria-selected="true"] {
+	border-block-end-color: var(--incalendar-a-line);
+	background: var(--incalendar-a-chosen);
+	color: var(--incalendar-a-ink);
+	font-weight: 600;
+	box-shadow: inset 1px 1px 0 var(--incalendar-a-line), inset -1px 0 0 var(--incalendar-a-line);
+}
+
+/* A focused button has no shadow of WordPress's: this one is the open tab's frame. */
+.incalendar-admin .incalendar-tab[aria-selected="true"]:focus {
+	box-shadow: inset 1px 1px 0 var(--incalendar-a-line), inset -1px 0 0 var(--incalendar-a-line);
+}
+
+/* Inside the tab, so the ring does not run into the neighbouring tabs. */
+.incalendar-admin .incalendar-tab:focus-visible {
+	outline-offset: -3px;
+}
+
+.incalendar-tabpanel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--incalendar-a-6);
+	min-width: 0;
+}
+
+.incalendar-tabpanel[hidden] {
+	display: none;
+}
+
+.incalendar-admin .incalendar-tabpanel:focus-visible {
+	outline-offset: 6px;
+	border-radius: var(--incalendar-a-radius-tile);
+}
+
+.incalendar-admin .incalendar-tabpanel__title {
+	margin: 0;
+	padding: 0;
+	color: var(--incalendar-a-ink);
+	font-family: var(--incalendar-a-display);
+	font-size: 22px;
+	font-weight: 500;
+	line-height: 1.3;
+}
+
+/* With tabs, the tab names the panel; the heading stays for screen readers. */
+.incalendar-admin.has-tabs .incalendar-tabpanel__title {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/*
+ * Cards two per row. A track is never narrower than just under half the row,
+ * so a third column cannot fit; below two 20rem tracks they stack.
+ */
+.incalendar-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20rem, 50% - var(--incalendar-a-6))), 1fr));
+	gap: var(--incalendar-a-6);
+}
+
+/* Save stays in view under a long tab, with a note when something differs from what is saved. */
+.incalendar-settings__footer {
+	position: sticky;
+	inset-block-end: 0;
+	z-index: 5;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--incalendar-a-2) var(--incalendar-a-4);
+	/* As wide as the cards with their shadow, which would show beside the bar. */
+	margin-right: -4px;
+	padding-block: var(--incalendar-a-3);
+	border-block-start: 1px solid var(--incalendar-a-line);
+	background: var(--incalendar-a-bg);
+}
+
+.incalendar-admin .incalendar-settings__dirty {
+	margin: 0;
+	color: var(--incalendar-a-brand);
+	font-weight: 600;
+}
+
+/* A field that takes focus is not left under the Save bar. The script sets the
+   bar's real height, which grows when its two parts wrap; this is the fallback. */
+html:has(.incalendar-admin) {
+	scroll-padding-block-end: 120px;
+}
+
+.incalendar-settings[hidden],
+.incalendar-settings__footer[hidden] {
+	display: none;
+}
+
+/* Notices and boxes. */
+
+.incalendar-alert {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--incalendar-a-3);
+	padding: var(--incalendar-a-3) var(--incalendar-a-4);
+	border: 1px solid currentcolor;
+	border-radius: var(--incalendar-a-radius-tile);
+}
+
+.incalendar-alert .incalendar-ui-icon {
+	margin-block-start: 1px;
+}
+
+.incalendar-alert__body {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.incalendar-admin .incalendar-alert__body p {
+	margin: 0;
+}
+
+.incalendar-admin .incalendar-alert__body p + p {
+	margin-block-start: var(--incalendar-a-1);
+}
+
+.incalendar-alert__title {
+	font-weight: 600;
+}
+
+.incalendar-alert--success {
+	background: var(--incalendar-a-success-bg);
+	color: var(--incalendar-a-success);
+}
+
+.incalendar-alert--error {
+	background: var(--incalendar-a-danger-bg);
+	color: var(--incalendar-a-danger);
+}
+
+.incalendar-alert--warning {
+	border-color: var(--incalendar-a-line);
+	border-inline-start: 6px solid var(--incalendar-a-accent);
+	background: var(--incalendar-a-surface);
+}
+
+.incalendar-alert--warning .incalendar-ui-icon {
+	color: var(--incalendar-a-ink);
+}
+
+/* Cards. */
+
+.incalendar-panel {
+	padding: var(--incalendar-a-6);
+	border: 1px solid var(--incalendar-a-line);
+	border-radius: var(--incalendar-a-radius-card);
+	background: var(--incalendar-a-surface);
+	box-shadow: var(--incalendar-a-shadow);
+}
+
+/* A panel for something this site cannot use: set back, in grey, to be read and not used. */
+.incalendar-panel--inactive {
+	border-style: dashed;
+	background: var(--incalendar-a-bg-alt);
+	box-shadow: none;
+}
+
+.incalendar-admin .incalendar-panel--inactive .incalendar-panel__title,
+.incalendar-admin .incalendar-panel--inactive .incalendar-disclosure > summary {
+	color: var(--incalendar-a-body);
+}
+
+/* The pill that says whether a panel's source is there, under its title. */
+.incalendar-admin .incalendar-panel__title + .incalendar-pill {
+	margin-block: var(--incalendar-a-2) 0;
+}
+
+.incalendar-admin .incalendar-panel__title {
+	margin: 0;
+	padding: 0;
+	color: var(--incalendar-a-ink);
+	font-family: var(--incalendar-a-display);
+	font-size: 20px;
+	font-weight: 500;
+	line-height: 1.3;
+}
+
+.incalendar-admin .incalendar-panel__title label {
+	cursor: pointer;
+}
+
+.incalendar-admin .incalendar-panel__intro {
+	margin: var(--incalendar-a-1) 0 0;
+	color: var(--incalendar-a-body);
+}
+
+/* A group inside a card. */
+.incalendar-admin .incalendar-panel__group {
+	margin: var(--incalendar-a-6) 0 var(--incalendar-a-1);
+	color: var(--incalendar-a-ink);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+/* A line of ink text that states a card's situation. */
+.incalendar-admin .incalendar-panel__state {
+	margin: var(--incalendar-a-4) 0 0;
+	color: var(--incalendar-a-ink);
+	font-weight: 600;
+}
+
+.incalendar-panel > .incalendar-alert,
+.incalendar-import__outcome > .incalendar-alert {
+	margin-block-start: var(--incalendar-a-5);
+}
+
+.incalendar-tabpanel > .incalendar-empty {
+	margin-block: 0 var(--incalendar-a-6);
+}
+
+.incalendar-empty {
+	margin-block-start: var(--incalendar-a-4);
+	padding: var(--incalendar-a-5);
+	border: 1px dashed var(--incalendar-a-field-border);
+	border-radius: var(--incalendar-a-radius-tile);
+	background: var(--incalendar-a-bg);
+	color: var(--incalendar-a-body);
+}
+
+.incalendar-admin .incalendar-empty p {
+	margin: 0;
+}
+
+.incalendar-admin .incalendar-empty .incalendar-empty__title {
+	margin-block-end: var(--incalendar-a-1);
+	color: var(--incalendar-a-ink);
+	font-weight: 600;
+}
+
+/* Card head: a boxed icon, the title with a line under it, and a status pill at the end. */
+
+.incalendar-panel__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--incalendar-a-3) var(--incalendar-a-4);
+}
+
+.incalendar-panel__icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border: 1px solid var(--incalendar-a-line);
+	box-sizing: border-box;
+	background: var(--incalendar-a-chosen);
+	color: var(--incalendar-a-ink);
+}
+
+.incalendar-panel__name {
+	flex: 1 1 7rem;
+	min-width: 0;
+}
+
+.incalendar-admin .incalendar-panel__sub {
+	margin: 2px 0 0;
+	color: var(--incalendar-a-body);
+	overflow-wrap: anywhere;
+}
+
+/* The card's title with an action at the far end. */
+.incalendar-panel__headrow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--incalendar-a-3);
+}
+
+.incalendar-admin .incalendar-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0;
+	padding: var(--incalendar-a-1) var(--incalendar-a-3) var(--incalendar-a-1) var(--incalendar-a-2);
+	border: 1px solid currentcolor;
+	border-radius: var(--incalendar-a-radius-pill);
+	background: var(--incalendar-a-bg-alt);
+	color: var(--incalendar-a-body);
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.incalendar-pill .incalendar-ui-icon {
+	width: 16px;
+	height: 16px;
+}
+
+.incalendar-admin .incalendar-pill--connected {
+	background: var(--incalendar-a-success-bg);
+	color: var(--incalendar-a-success);
+}
+
+.incalendar-admin .incalendar-pill--attention {
+	background: var(--incalendar-a-danger-bg);
+	color: var(--incalendar-a-danger);
+}
+
+.incalendar-admin .incalendar-tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+	gap: var(--incalendar-a-3);
+	margin: var(--incalendar-a-5) 0 0;
+}
+
+.incalendar-tile {
+	min-width: 0;
+	padding: var(--incalendar-a-3) var(--incalendar-a-4);
+	border: 1px solid transparent;
+	border-radius: var(--incalendar-a-radius-tile);
+	background: var(--incalendar-a-bg-alt);
+}
+
+.incalendar-tile dt {
+	color: var(--incalendar-a-body);
+	font-size: 13px;
+}
+
+.incalendar-admin .incalendar-tile dd {
+	margin: 2px 0 0;
+	color: var(--incalendar-a-ink);
+	font-size: 18px;
+	font-weight: 600;
+	line-height: 1.3;
+	overflow-wrap: anywhere;
+}
+
+/*
+ * The primary action at the start of the line and a confirmation at its end;
+ * the confirmation opens across the full width below both. The button is
+ * floated so that, in a narrow card or a long translation, the disclosure
+ * wraps under it instead of overlapping it.
+ */
+.incalendar-panel__actions {
+	display: flow-root;
+	margin-block-start: var(--incalendar-a-6);
+	padding-block-start: var(--incalendar-a-6);
+	border-block-start: 1px solid var(--incalendar-a-divider);
+}
+
+.incalendar-admin .incalendar-panel__actions > .incalendar-button {
+	float: left;
+	float: inline-start;
+	margin-inline-end: var(--incalendar-a-3);
+	margin-block-end: var(--incalendar-a-2);
+}
+
+/* Fields. */
+
+.incalendar-fields {
+	display: grid;
+	gap: var(--incalendar-a-5);
+	margin-block-start: var(--incalendar-a-5);
+}
+
+.incalendar-fields--columns {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.incalendar-field {
+	min-width: 0;
+}
+
+.incalendar-field[hidden],
+.incalendar-fields[hidden] {
+	display: none;
+}
+
+/* Where an import comes from: a card for each source, the chosen one outlined. */
+.incalendar-admin #incalendar-import-form .incalendar-engines {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--incalendar-a-3);
+}
+
+.incalendar-admin #incalendar-import-form .incalendar-engine {
+	display: flex;
+	flex: 1 1 16rem;
+	align-items: flex-start;
+	gap: var(--incalendar-a-3);
+	box-sizing: border-box;
+	min-height: 44px;
+	padding: var(--incalendar-a-4);
+	border: 1px solid var(--incalendar-a-field-border);
+	border-radius: var(--incalendar-a-radius-tile);
+	background: var(--incalendar-a-surface);
+	cursor: pointer;
+}
+
+.incalendar-admin #incalendar-import-form .incalendar-engine:has(input:checked) {
+	border-color: var(--incalendar-a-brand);
+	box-shadow: 0 0 0 1px var(--incalendar-a-brand);
+}
+
+.incalendar-admin #incalendar-import-form .incalendar-engine input[type="radio"] {
+	flex: none;
+	margin-block-start: 1px;
+}
+
+.incalendar-admin #incalendar-import-form .incalendar-engine__text {
+	min-width: 0;
+}
+
+.incalendar-admin #incalendar-import-form .incalendar-engine__name {
+	display: block;
+	color: var(--incalendar-a-ink);
+}
+
+.incalendar-admin #incalendar-import-form .incalendar-engine .incalendar-field__hint {
+	display: block;
+	margin: 2px 0 0;
+}
+
+.incalendar-admin .incalendar-field__label {
+	display: block;
+	margin: 0 0 6px;
+	padding: 0;
+	color: var(--incalendar-a-ink);
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.incalendar-admin .incalendar-field__hint {
+	margin: 6px 0 0;
+	color: var(--incalendar-a-body);
+	font-size: 13px;
+}
+
+.incalendar-fields__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--incalendar-a-3);
+}
+
+/* A note about a card's fields as a whole; the grid gap spaces it. */
+.incalendar-admin .incalendar-fields__note {
+	margin: 0;
+	color: var(--incalendar-a-body);
+	font-size: 13px;
+}
+
+.incalendar-admin .incalendar-input {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 32rem;
+	min-height: 44px;
+	margin: 0;
+	padding: 0 14px;
+	border: 1px solid var(--incalendar-a-field-border);
+	border-radius: var(--incalendar-a-radius-input);
+	background-color: var(--incalendar-a-surface);
+	color: var(--incalendar-a-ink);
+	font-size: 14px;
+	line-height: 1.4;
+	box-shadow: none;
+}
+
+/* A field's example: WordPress's gray is too light on a tinted field. */
+.incalendar-admin .incalendar-input::placeholder {
+	color: var(--incalendar-a-body);
+	opacity: 1;
+}
+
+/* Keeps WordPress's arrow image, with room for it. */
+.incalendar-admin select.incalendar-input {
+	padding-inline-end: 36px;
+	background-position: right 12px top 55%;
+}
+
+[dir="rtl"] .incalendar-admin select.incalendar-input {
+	background-position: left 12px top 55%;
+}
+
+.incalendar-admin .incalendar-input:focus {
+	border-color: var(--incalendar-a-brand);
+}
+
+.incalendar-admin .incalendar-input--code {
+	background-color: var(--incalendar-a-bg-alt);
+	font-family: Consolas, Monaco, monospace;
+	font-size: 13px;
+}
+
+/* A file field: the browser's button, drawn as a secondary button, and the file's name. */
+.incalendar-admin input[type="file"].incalendar-input {
+	height: auto;
+	min-height: 44px;
+	padding: 5px;
+	padding-inline-end: var(--incalendar-a-4);
+	line-height: 32px;
+	cursor: pointer;
+}
+
+.incalendar-admin input[type="file"].incalendar-input::file-selector-button {
+	box-sizing: border-box;
+	height: 32px;
+	margin: 0;
+	margin-inline-end: var(--incalendar-a-3);
+	padding: 0 var(--incalendar-a-4);
+	border: 1px solid var(--incalendar-a-line);
+	border-radius: var(--incalendar-a-radius-pill);
+	background: var(--incalendar-a-surface);
+	color: var(--incalendar-a-ink);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 30px;
+	cursor: pointer;
+	transition: background-color 0.15s ease;
+}
+
+.incalendar-admin input[type="file"].incalendar-input:hover::file-selector-button {
+	background: var(--incalendar-a-bg-alt);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.incalendar-admin input[type="file"].incalendar-input::file-selector-button {
+		transition: none;
+	}
+}
+
+/* A short number: as wide as its digits need. */
+.incalendar-admin .incalendar-input--short {
+	max-width: 10rem;
+}
+
+/* Code and the log: as wide as the card, tall enough to read, resizable downwards. */
+.incalendar-admin textarea.incalendar-textarea {
+	display: block;
+	max-width: none;
+	min-height: 10rem;
+	padding: var(--incalendar-a-3) 14px;
+	line-height: 1.6;
+	resize: vertical;
+	tab-size: 4;
+	white-space: pre;
+	overflow: auto;
+}
+
+.incalendar-admin .incalendar-panel__headrow + .incalendar-panel__intro + textarea.incalendar-textarea,
+.incalendar-admin .incalendar-panel__headrow + textarea.incalendar-textarea {
+	margin-block-start: var(--incalendar-a-4);
+}
+
+/* A read-only code field with its Copy button beside it. */
+.incalendar-code-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--incalendar-a-2);
+	max-width: 52rem;
+}
+
+.incalendar-admin .incalendar-code-row .incalendar-input {
+	flex: 1 1 16rem;
+	min-width: 0;
+	max-width: none;
+}
+
+/* Lists. */
+
+.incalendar-admin .incalendar-list {
+	margin: var(--incalendar-a-4) 0 0;
+	padding-inline-start: 1.5em;
+	color: var(--incalendar-a-body);
+}
+
+.incalendar-admin .incalendar-list {
+	list-style: disc;
+}
+
+.incalendar-admin .incalendar-list li {
+	margin: 0 0 var(--incalendar-a-1);
+}
+
+.incalendar-admin .incalendar-help {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--incalendar-a-6);
+	margin: calc(-1 * var(--incalendar-a-2)) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.incalendar-admin .incalendar-help li {
+	margin: 0;
+}
+
+.incalendar-help a {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 44px;
+	font-weight: 600;
+}
+
+.incalendar-help .incalendar-ui-icon {
+	width: 16px;
+	height: 16px;
+}
+
+/* Support: the button to the support forum. */
+
+.incalendar-admin .incalendar-support__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--incalendar-a-3) var(--incalendar-a-4);
+	margin: var(--incalendar-a-5) 0 0;
+}
+
+/* Tables, scrolled sideways on their own on a narrow screen. */
+
+.incalendar-table-wrap {
+	margin-block-start: var(--incalendar-a-5);
+	overflow-x: auto;
+	border: 1px solid var(--incalendar-a-line);
+	border-radius: var(--incalendar-a-radius-tile);
+	background: var(--incalendar-a-surface);
+}
+
+.incalendar-admin .incalendar-table-wrap:focus-visible {
+	outline: 2px solid var(--incalendar-a-brand);
+	outline-offset: 2px;
+}
+
+.incalendar-admin .incalendar-table {
+	width: 100%;
+	min-width: 40rem;
+	border-collapse: collapse;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.incalendar-admin .incalendar-table th,
+.incalendar-admin .incalendar-table td {
+	padding: 10px 12px;
+	border-block-end: 1px solid var(--incalendar-a-divider);
+	color: var(--incalendar-a-body);
+	text-align: start;
+	vertical-align: top;
+}
+
+.incalendar-admin .incalendar-table thead th {
+	background: var(--incalendar-a-bg-alt);
+	color: var(--incalendar-a-ink);
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.incalendar-admin .incalendar-table tbody tr:last-child > * {
+	border-block-end: 0;
+}
+
+.incalendar-admin .incalendar-table code {
+	padding: 1px 5px;
+	border-radius: 0;
+	background: var(--incalendar-a-bg-alt);
+	color: var(--incalendar-a-brand);
+	font-size: 12px;
+}
+
+/* The shortcode reference: the table's title names the shortcode, and its five columns need the room. */
+.incalendar-admin .incalendar-reference__title {
+	margin: var(--incalendar-a-6) 0 var(--incalendar-a-3);
+	color: var(--incalendar-a-ink);
+	font-size: 15px;
+	font-weight: 600;
+}
+
+.incalendar-admin .incalendar-reference__title code {
+	padding: 1px 5px;
+	border-radius: 0;
+	background: var(--incalendar-a-bg-alt);
+	color: var(--incalendar-a-brand);
+	font-size: 13px;
+}
+
+.incalendar-admin .incalendar-reference__title + .incalendar-table-wrap {
+	margin-block-start: 0;
+}
+
+.incalendar-admin .incalendar-reference .incalendar-table {
+	min-width: 52rem;
+}
+
+.incalendar-admin .incalendar-reference .incalendar-table tbody th {
+	width: 7rem;
+}
+
+.incalendar-admin .incalendar-reference .incalendar-table tbody th code {
+	font-weight: 600;
+}
+
+.incalendar-admin .incalendar-reference .incalendar-table code {
+	white-space: nowrap;
+}
+
+/* The log table: the time in one piece, the message in ink, its details under it. */
+.incalendar-admin .incalendar-table .incalendar-log__time {
+	white-space: nowrap;
+}
+
+.incalendar-admin .incalendar-table .incalendar-log__message {
+	color: var(--incalendar-a-ink);
+	overflow-wrap: anywhere;
+}
+
+.incalendar-admin .incalendar-table .incalendar-log__context {
+	display: block;
+	margin-block-start: var(--incalendar-a-1);
+	padding: 2px 6px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+/* Progress of a batched job: a track and the part that is done. */
+
+.incalendar-progress {
+	display: grid;
+	gap: var(--incalendar-a-2);
+	margin-block-start: var(--incalendar-a-5);
+}
+
+.incalendar-progress[hidden] {
+	display: none;
+}
+
+.incalendar-progress__track {
+	height: 12px;
+	border: 1px solid var(--incalendar-a-line);
+	border-radius: var(--incalendar-a-radius-pill);
+	background: var(--incalendar-a-bg-alt);
+	overflow: hidden;
+}
+
+.incalendar-progress__bar {
+	width: 0;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--incalendar-a-accent);
+	transition: width var(--incalendar-a-speed) ease;
+}
+
+/* Stays rendered while empty: a status region that appears together with its text is often not read. */
+.incalendar-admin .incalendar-progress__status {
+	margin: 0;
+	color: var(--incalendar-a-ink);
+	font-weight: 600;
+}
+
+/* Checkboxes and radios. */
+
+.incalendar-fieldset {
+	min-width: 0;
+	margin: var(--incalendar-a-5) 0 0;
+	padding: 0;
+	border: 0;
+}
+
+.incalendar-fieldset > .incalendar-field__hint {
+	margin-block-start: 0;
+}
+
+/* The label and the box form one target at least 44px tall; all of it toggles the box. */
+.incalendar-check {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--incalendar-a-3);
+	box-sizing: border-box;
+	min-height: 44px;
+	padding-block: var(--incalendar-a-3);
+	cursor: pointer;
+}
+
+/* A list of checkboxes or radios: one per row, the whole row the target. Boxed, it scrolls when long. */
+.incalendar-checklist {
+	display: flex;
+	flex-direction: column;
+}
+
+.incalendar-checklist .incalendar-check {
+	display: flex;
+	padding-block: var(--incalendar-a-2);
+}
+
+.incalendar-checklist--box {
+	max-height: 16rem;
+	margin-block-start: var(--incalendar-a-2);
+	padding: var(--incalendar-a-1) var(--incalendar-a-4);
+	border: 1px solid var(--incalendar-a-field-border);
+	border-radius: var(--incalendar-a-radius-input);
+	background: var(--incalendar-a-surface);
+	overflow-y: auto;
+}
+
+.incalendar-checklist--box:focus-within {
+	border-color: var(--incalendar-a-brand);
+}
+
+.incalendar-admin .incalendar-panel > .incalendar-fields__note {
+	margin-block-start: var(--incalendar-a-4);
+}
+
+.incalendar-admin .incalendar-fields__note[hidden] {
+	display: none;
+}
+
+/* Checkboxes: a real input, drawn in the brand colors instead of WordPress's blue. */
+.incalendar-admin input[type="checkbox"] {
+	-webkit-appearance: none;
+	appearance: none;
+	flex: none;
+	box-sizing: border-box;
+	width: 20px;
+	min-width: 20px;
+	height: 20px;
+	margin: 0;
+	padding: 0;
+	border: 1.5px solid var(--incalendar-a-field-border);
+	border-radius: 0;
+	background-color: var(--incalendar-a-surface);
+	background-position: center;
+	background-repeat: no-repeat;
+	background-size: 16px 16px;
+	box-shadow: none;
+	vertical-align: middle;
+	cursor: pointer;
+	transition: background-color var(--incalendar-a-speed) ease, border-color var(--incalendar-a-speed) ease;
+}
+
+.incalendar-admin input[type="checkbox"]:hover {
+	border-color: var(--incalendar-a-brand);
+}
+
+.incalendar-admin input[type="checkbox"]:checked {
+	border-color: var(--incalendar-a-brand);
+	background-color: var(--incalendar-a-brand);
+	background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2016%2016%27%3E%3Cpath%20d%3D%27M3.5%208.5l3%203%206-6.5%27%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fsvg%3E");
+}
+
+/* WordPress draws its own blue check mark here; only the one above should show. */
+.incalendar-admin input[type="checkbox"]::before,
+.incalendar-admin input[type="checkbox"]:checked::before {
+	content: none;
+	display: none;
+}
+
+/* One ring: the brand outline on keyboard focus, never WordPress's blue shadow. */
+.incalendar-admin input[type="checkbox"]:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.incalendar-admin input[type="checkbox"]:focus-visible {
+	outline: 2px solid var(--incalendar-a-brand);
+	outline-offset: 2px;
+}
+
+.incalendar-admin input[type="checkbox"]:disabled {
+	border-color: var(--incalendar-a-divider);
+	background-color: var(--incalendar-a-bg-alt);
+	cursor: not-allowed;
+}
+
+.incalendar-admin input[type="checkbox"]:disabled:checked {
+	border-color: var(--incalendar-a-field-border);
+	background-color: var(--incalendar-a-field-border);
+}
+
+.incalendar-check:has(input:disabled) {
+	color: var(--incalendar-a-body);
+	cursor: not-allowed;
+}
+
+/* Radio buttons in the brand's style, drawn like the checkboxes. */
+.incalendar-admin input[type="radio"] {
+	flex: none;
+	box-sizing: border-box;
+	width: 20px;
+	min-width: 20px;
+	height: 20px;
+	margin: 0;
+	padding: 0;
+	border: 1.5px solid var(--incalendar-a-field-border);
+	border-radius: 50%;
+	background: var(--incalendar-a-surface);
+	box-shadow: none;
+	vertical-align: middle;
+	cursor: pointer;
+	transition: border-color var(--incalendar-a-speed) ease;
+}
+
+.incalendar-admin input[type="radio"]:hover {
+	border-color: var(--incalendar-a-brand);
+}
+
+.incalendar-admin input[type="radio"]:checked {
+	border-color: var(--incalendar-a-brand);
+	background: radial-gradient(circle, var(--incalendar-a-brand) 0 4.5px, var(--incalendar-a-surface) 5.5px);
+}
+
+.incalendar-admin input[type="radio"]::before,
+.incalendar-admin input[type="radio"]:checked::before {
+	content: none;
+	display: none;
+}
+
+.incalendar-admin input[type="radio"]:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+.incalendar-admin input[type="radio"]:focus-visible {
+	outline: 2px solid var(--incalendar-a-brand);
+	outline-offset: 2px;
+}
+
+/* Disclosures. */
+
+.incalendar-disclosure {
+	margin-block-start: var(--incalendar-a-4);
+}
+
+.incalendar-disclosure > summary,
+.incalendar-danger > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--incalendar-a-2);
+	min-height: 44px;
+	padding: 0 var(--incalendar-a-3) 0 var(--incalendar-a-2);
+	border-radius: var(--incalendar-a-radius-pill);
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+	transition: background-color var(--incalendar-a-speed) ease;
+}
+
+.incalendar-disclosure > summary::-webkit-details-marker,
+.incalendar-danger > summary::-webkit-details-marker {
+	display: none;
+}
+
+/* A chevron that points right when closed and down when open. */
+.incalendar-disclosure > summary::before,
+.incalendar-danger > summary::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	margin-inline: 4px 2px;
+	border-block-end: 2px solid currentColor;
+	border-inline-end: 2px solid currentColor;
+	transform: translateX(-2px) rotate(-45deg);
+	transition: transform var(--incalendar-a-speed) ease;
+}
+
+.incalendar-disclosure[open] > summary::before,
+.incalendar-danger[open] > summary::before {
+	transform: translateY(-2px) rotate(45deg);
+}
+
+/* Right to left, the same two borders point left when closed and down when open. */
+[dir="rtl"] .incalendar-disclosure > summary::before,
+[dir="rtl"] .incalendar-danger > summary::before {
+	transform: translateX(2px) rotate(45deg);
+}
+
+[dir="rtl"] .incalendar-disclosure[open] > summary::before,
+[dir="rtl"] .incalendar-danger[open] > summary::before {
+	transform: translateY(-2px) rotate(-45deg);
+}
+
+.incalendar-disclosure > summary {
+	color: var(--incalendar-a-brand);
+}
+
+.incalendar-disclosure > summary:hover {
+	background: var(--incalendar-a-bg-alt);
+}
+
+.incalendar-disclosure > .incalendar-fields {
+	margin-block-start: var(--incalendar-a-3);
+}
+
+.incalendar-danger {
+	text-align: end;
+}
+
+.incalendar-danger > summary {
+	color: var(--incalendar-a-danger);
+}
+
+.incalendar-danger > summary:hover {
+	background: var(--incalendar-a-danger-bg);
+}
+
+/* Full width, below both buttons: the warning beside its confirm button, stacked when narrow. */
+.incalendar-danger__body {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--incalendar-a-3) var(--incalendar-a-5);
+	clear: both;
+	margin-block-start: var(--incalendar-a-2);
+	padding: var(--incalendar-a-4) var(--incalendar-a-5);
+	border: 1px solid transparent;
+	border-radius: var(--incalendar-a-radius-tile);
+	background: var(--incalendar-a-danger-bg);
+	text-align: start;
+}
+
+.incalendar-admin .incalendar-danger__body p {
+	flex: 1 1 16rem;
+	margin: 0;
+}
+
+/* Buttons. */
+
+.incalendar-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--incalendar-a-2);
+	box-sizing: border-box;
+	min-width: 44px;
+	min-height: 44px;
+	margin: 0;
+	padding: 0 var(--incalendar-a-5);
+	border: 1px solid transparent;
+	border-radius: var(--incalendar-a-radius-pill);
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color var(--incalendar-a-speed) ease, border-color var(--incalendar-a-speed) ease;
+}
+
+/* The display value above would otherwise outweigh the attribute. */
+.incalendar-button[hidden] {
+	display: none;
+}
+
+.incalendar-button--primary {
+	border-color: var(--incalendar-a-line);
+	background: var(--incalendar-a-accent);
+	color: var(--incalendar-a-ink);
+}
+
+.incalendar-button--primary:hover {
+	background: var(--incalendar-a-accent-hover);
+	color: var(--incalendar-a-ink);
+}
+
+/* A link that is a primary button keeps the button's text color, not the link color. */
+.incalendar-admin a.incalendar-button--primary,
+.incalendar-admin a.incalendar-button--primary:hover {
+	color: var(--incalendar-a-ink);
+}
+
+.incalendar-button--secondary {
+	border-color: var(--incalendar-a-line);
+	background: var(--incalendar-a-surface);
+	color: var(--incalendar-a-ink);
+}
+
+.incalendar-button--secondary:hover {
+	background: var(--incalendar-a-bg-alt);
+	color: var(--incalendar-a-ink);
+}
+
+.incalendar-admin a.incalendar-button--secondary,
+.incalendar-admin a.incalendar-button--secondary:hover {
+	color: var(--incalendar-a-ink);
+}
+
+/* The band's action: quieter than Save, which is the page's own; yellow under a pointer, as a tab chosen. */
+.incalendar-button--accent {
+	border-color: var(--incalendar-a-line);
+	background: var(--incalendar-a-surface);
+	color: var(--incalendar-a-ink);
+}
+
+.incalendar-button--accent:hover {
+	background: var(--incalendar-a-chosen);
+	color: var(--incalendar-a-ink);
+}
+
+.incalendar-admin a.incalendar-button--accent,
+.incalendar-admin a.incalendar-button--accent:hover {
+	color: var(--incalendar-a-ink);
+}
+
+.incalendar-button--danger {
+	background: var(--incalendar-a-danger);
+	color: #fff;
+}
+
+.incalendar-button--danger:hover {
+	background: var(--incalendar-a-danger-hover);
+	color: #fff;
+}
+
+.incalendar-button--quiet {
+	padding-inline: var(--incalendar-a-3);
+	background: transparent;
+	color: var(--incalendar-a-brand);
+}
+
+.incalendar-button--quiet:hover {
+	background: var(--incalendar-a-bg-alt);
+	color: var(--incalendar-a-brand-hover);
+}
+
+.incalendar-button.is-busy,
+.incalendar-button[aria-disabled="true"] {
+	cursor: progress;
+}
+
+.incalendar-button:disabled {
+	border-color: var(--incalendar-a-divider);
+	background: var(--incalendar-a-bg-alt);
+	color: var(--incalendar-a-body);
+	cursor: not-allowed;
+}
+
+/* Colors: a text field with the hex value, and a swatch that opens the browser's picker. */
+
+.incalendar-color {
+	display: flex;
+	align-items: center;
+	gap: var(--incalendar-a-2);
+}
+
+.incalendar-admin .incalendar-color .incalendar-input {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* The swatch shows the color; the browser's picker lies invisible over it. */
+.incalendar-color__swatch {
+	position: relative;
+	flex: none;
+	width: 44px;
+	height: 44px;
+	border: 1px solid var(--incalendar-a-field-border);
+	border-radius: var(--incalendar-a-radius-input);
+	overflow: hidden;
+}
+
+.incalendar-color__swatch[hidden] {
+	display: none;
+}
+
+/* No color chosen: a struck-through blank, not black. */
+.incalendar-color__swatch.is-empty {
+	background:
+		linear-gradient(to top right, transparent calc(50% - 1px), var(--incalendar-a-field-border) calc(50% - 1px), var(--incalendar-a-field-border) calc(50% + 1px), transparent calc(50% + 1px)),
+		var(--incalendar-a-surface);
+}
+
+.incalendar-admin .incalendar-color__swatch input[type="color"] {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.incalendar-color__swatch:focus-within {
+	outline: 2px solid var(--incalendar-a-brand);
+	outline-offset: 2px;
+}
+
+/* The site's palette, as a reference: a disc of each color, its name and its value. */
+.incalendar-admin .incalendar-palette {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--incalendar-a-2) var(--incalendar-a-5);
+	margin: var(--incalendar-a-3) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.incalendar-admin .incalendar-palette__item {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--incalendar-a-2);
+	margin: 0;
+	min-height: 32px;
+}
+
+.incalendar-palette__swatch {
+	display: block;
+	flex: none;
+	width: 20px;
+	height: 20px;
+	border: 1px solid var(--incalendar-a-field-border);
+	border-radius: 50%;
+}
+
+.incalendar-admin .incalendar-palette code {
+	padding: 1px 5px;
+	border-radius: 0;
+	background: var(--incalendar-a-bg-alt);
+	color: var(--incalendar-a-brand);
+	font-size: 12px;
+}
+
+/* Says that the reset still has to be saved. Empty, it takes no space but stays rendered. */
+.incalendar-admin .incalendar-colors__status {
+	margin: var(--incalendar-a-3) 0 0;
+	color: var(--incalendar-a-brand);
+	font-weight: 600;
+}
+
+.incalendar-admin .incalendar-colors__status:empty {
+	margin: 0;
+}
+
+/* Narrow screens: WordPress switches to its mobile admin at 782px. */
+
+@media (max-width: 782px) {
+	.incalendar-admin__header {
+		padding: var(--incalendar-a-5);
+	}
+
+	.incalendar-admin__body {
+		padding: var(--incalendar-a-5) var(--incalendar-a-4) var(--incalendar-a-6);
+	}
+
+	.incalendar-admin > .notice,
+	.incalendar-admin > div.updated,
+	.incalendar-admin > div.error {
+		margin-inline: var(--incalendar-a-4);
+	}
+
+	/* Below 16px, iOS Safari zooms the page when a field takes focus. */
+	.incalendar-admin .incalendar-input,
+	.incalendar-admin .incalendar-input--code {
+		font-size: 16px;
+	}
+}
+
+@media (max-width: 600px) {
+	.incalendar-admin__body {
+		padding-inline: var(--incalendar-a-3);
+	}
+
+	.incalendar-panel {
+		padding: var(--incalendar-a-4);
+	}
+
+	/* The reference keeps its five columns and scrolls sideways inside its region, never the page; tighter cells show more of it. */
+	.incalendar-admin .incalendar-reference .incalendar-table th,
+	.incalendar-admin .incalendar-reference .incalendar-table td {
+		padding: 8px 10px;
+	}
+}
+
+/* Narrow screens and high zoom: one tile per row, so a value is readable. */
+@media (max-width: 480px) {
+	.incalendar-admin .incalendar-tiles {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.incalendar-button,
+	.incalendar-disclosure > summary,
+	.incalendar-danger > summary,
+	.incalendar-disclosure > summary::before,
+	.incalendar-danger > summary::before,
+	.incalendar-admin input[type="checkbox"],
+	.incalendar-admin input[type="radio"],
+	.incalendar-progress__bar,
+	.incalendar-tab {
+		transition: none;
+	}
+}
+
+@media (forced-colors: active) {
+	/* Windows high contrast: the transparent borders above become visible outlines. */
+
+	/* Every tab reserves a border; only the selected one may show it. */
+	.incalendar-tab {
+		border-block-end-color: Canvas;
+	}
+
+	.incalendar-tab[aria-selected="true"] {
+		border-block-end-color: Highlight;
+	}
+
+	.incalendar-panel__icon,
+	.incalendar-palette__swatch {
+		border: 1px solid CanvasText;
+	}
+
+	/* The swatch is the color itself: the system must not repaint it. Its ring is the system's. */
+	.incalendar-color__swatch,
+	.incalendar-palette__swatch {
+		forced-color-adjust: none;
+	}
+
+	.incalendar-color__swatch:focus-within {
+		outline-color: Highlight;
+	}
+
+	/* The system draws the box, so the checked state stays visible in any color scheme. */
+	.incalendar-admin input[type="checkbox"],
+	.incalendar-admin input[type="radio"] {
+		-webkit-appearance: auto;
+		appearance: auto;
+		background-image: none;
+	}
+
+	/* The done part of the progress bar keeps a fill the system cannot flatten. */
+	.incalendar-progress__bar {
+		background: Highlight;
+	}
+}

@@ -1,0 +1,41 @@
+/**
+ * inCalendar edit screens and the events list: the Event details meta box in
+ * the classic editor, with its status and listings rows, its table of
+ * registration and attendance, and the Start and End
+ * columns of Events → All Events.
+ *
+ * The Settings and Migrate pages under Events have their own stylesheet,
+ * incalendar-admin.css, which is loaded on those pages only.
+ */
+
+.incalendar-meta-table .incalendar-time-field {
+	margin-left: 4px;
+}
+
+.incalendar-meta-table .incalendar-status-reason {
+	margin: 8px 0 0;
+}
+
+.incalendar-registration-title {
+	margin: 24px 0 0;
+}
+
+.incalendar-registration-table .incalendar-registration-summary__date {
+	font-weight: 600;
+	margin-right: 4px;
+}
+
+.incalendar-registration-table .incalendar-registration-overbooked {
+	margin: 8px 0 0;
+	color: #b32d2e;
+	font-weight: 600;
+}
+
+.wp-list-table .column-incalendar_start,
+.wp-list-table .column-incalendar_end {
+	width: 11em;
+}
+
+.wp-list-table .column-incalendar_registrations {
+	width: 7em;
+}

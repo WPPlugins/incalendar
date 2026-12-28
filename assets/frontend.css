@@ -1,0 +1,2498 @@
+/*
+ * inCalendar front-end styles.
+ *
+ * Design goals:
+ * - Inherit the site's identity: the accent color comes from the theme's
+ *   own palette (theme.json presets / link color) with a neutral fallback,
+ *   and all fonts are inherited, so the calendar looks native everywhere.
+ * - Consistent geometry: every month cell has the same height and padding
+ *   whether it holds zero events or five.
+ * - Defensive against theme styles: list markers, underlines, and table
+ *   borders are explicitly reset so themes can't leak bullets into cells.
+ */
+
+.incalendar-wrap {
+	/* Accent resolution order: theme primary preset → theme link color → indigo.
+	   Every token below can be overridden from Customizer → inCalendar. */
+	--incalendar-accent: var(--wp--preset--color--primary, var(--wp--style--color--link, #4652b1));
+	--incalendar-accent-contrast: #fff;
+	--incalendar-border: rgba(20, 24, 60, 0.12);
+	--incalendar-muted: rgba(20, 24, 60, 0.62);
+	--incalendar-tint: rgba(70, 82, 177, 0.08);
+	--incalendar-alert: #b32d2e;
+	--incalendar-radius: 10px;
+	margin: 1.25em 0;
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+	.incalendar-wrap {
+		--incalendar-tint: color-mix(in srgb, var(--incalendar-accent) 9%, transparent);
+		--incalendar-border: color-mix(in srgb, var(--incalendar-accent) 16%, transparent);
+	}
+}
+
+/* Reset list styling everywhere inside the calendar — themes love bullets. */
+.incalendar-wrap ul,
+.incalendar-wrap li {
+	list-style: none !important;
+	margin: 0;
+	padding: 0;
+}
+
+.incalendar-wrap li::marker {
+	content: "";
+}
+
+/* Some themes draw list bullets/decoration with ::before instead. */
+.incalendar-wrap li::before {
+	content: none !important;
+}
+
+/* -------------------------------------------------------------- Fields */
+
+/* Every field inCalendar prints on the site: the theme's font and text color, a
+   border of the text's color, the accent on focus, a touch height. A theme sets
+   these properties, on :root, body or .incalendar-wrap, to change them:
+   --incalendar-field-border, --incalendar-field-bg, --incalendar-field-color, --incalendar-field-radius,
+   --incalendar-field-padding, --incalendar-field-height and --incalendar-field-focus. Nothing here
+   is important-flagged: a theme's rule as specific as these wins too. */
+.incalendar-wrap .incalendar-input,
+.incalendar-wrap .incalendar-select,
+.incalendar-wrap .incalendar-textarea {
+	-webkit-appearance: none;
+	appearance: none;
+	background-color: var(--incalendar-field-bg, transparent);
+	border: 1px solid var(--incalendar-field-border, currentColor);
+	border-radius: var(--incalendar-field-radius, 6px);
+	box-shadow: none;
+	box-sizing: border-box;
+	color: var(--incalendar-field-color, currentColor);
+	font: inherit;
+	line-height: 1.4;
+	margin: 0;
+	max-width: 100%;
+	min-height: var(--incalendar-field-height, 44px);
+	padding: var(--incalendar-field-padding, 0.5em 0.75em);
+}
+
+.incalendar-wrap .incalendar-textarea {
+	min-height: calc(var(--incalendar-field-height, 44px) * 2);
+	resize: vertical;
+}
+
+/* A menu leaves room at its end for its chevron, which the span around it draws:
+   a <select> takes no ::after, and the gradient strokes a background drew lost
+   their point at the corners of their boxes in a 17px theme. The chevron is two
+   borders of a square turned 45 degrees, in the field's text color, so it follows
+   the theme's, grows with the type and never clips. Its place is logical, at the
+   start right to left; its borders are physical, right and bottom, as the turned
+   square's left and bottom would point sideways. */
+.incalendar-wrap .incalendar-select {
+	cursor: pointer;
+	padding-inline-end: 2.25em;
+}
+
+.incalendar-wrap .incalendar-select-wrap {
+	color: var(--incalendar-field-color, currentColor);
+	display: inline-block;
+	max-width: 100%;
+	position: relative;
+}
+
+.incalendar-wrap .incalendar-select-wrap::after {
+	border-bottom: 2px solid currentColor;
+	border-right: 2px solid currentColor;
+	content: "";
+	height: 0.45em;
+	inset-inline-end: 0.95em;
+	pointer-events: none;
+	position: absolute;
+	top: 50%;
+	transform: translateY(-65%) rotate(45deg);
+	width: 0.45em;
+}
+
+/* The open list is the system's: its own colors, whatever the menu's are, and a
+   choice that cannot be made (a full date) grayed, as Firefox draws it from here. */
+.incalendar-wrap .incalendar-select option {
+	background-color: Canvas;
+	color: CanvasText;
+}
+
+.incalendar-wrap .incalendar-select option:disabled {
+	color: GrayText;
+}
+
+.incalendar-wrap .incalendar-input:focus,
+.incalendar-wrap .incalendar-select:focus,
+.incalendar-wrap .incalendar-textarea:focus {
+	border-color: var(--incalendar-field-focus, var(--incalendar-accent));
+	outline: 2px solid var(--incalendar-field-focus, var(--incalendar-accent));
+	outline-offset: 1px;
+}
+
+.incalendar-wrap .incalendar-checkbox {
+	accent-color: var(--incalendar-accent);
+	block-size: 1.15em;
+	cursor: pointer;
+	flex: none;
+	inline-size: 1.15em;
+	margin: 0;
+}
+
+.incalendar-wrap .incalendar-checkbox:focus-visible {
+	outline: 2px solid var(--incalendar-field-focus, var(--incalendar-accent));
+	outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ Switcher */
+
+.incalendar-toolbar {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75em;
+	justify-content: space-between;
+	margin-bottom: 1.25em;
+}
+
+.incalendar-switcher {
+	display: inline-flex;
+	background: var(--incalendar-tint);
+	border-radius: 999px;
+	gap: 2px;
+	padding: 3px;
+}
+
+.incalendar-search {
+	display: inline-flex;
+	margin: 0;
+	position: relative;
+}
+
+/* The search box is a field (.incalendar-input) drawn as a pill, as small as the
+   toolbar's other controls; on a touch screen it takes the touch height. */
+.incalendar-wrap .incalendar-search-input {
+	--incalendar-field-height: 0px;
+	--incalendar-field-padding: 0.45em 2.6em 0.45em 1.1em;
+	--incalendar-field-radius: 999px;
+	border: 1px solid var(--incalendar-border) !important;
+	font-size: 0.9em;
+	min-width: 220px;
+}
+
+.incalendar-wrap .incalendar-search-input:focus {
+	border-color: var(--incalendar-accent) !important;
+}
+
+.incalendar-search-btn {
+	background: none;
+	border: 0;
+	color: var(--incalendar-muted);
+	cursor: pointer;
+	line-height: 0;
+	padding: 0.4em;
+	position: absolute;
+	right: 0.4em;
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.incalendar-search-btn .incalendar-detail-icon {
+	height: 1.05em;
+	width: 1.05em;
+}
+
+.incalendar-search-btn:hover {
+	color: var(--incalendar-accent);
+}
+
+.incalendar-search-clear {
+	color: var(--incalendar-muted);
+	font-size: 0.85em;
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.incalendar-search-clear:hover {
+	color: var(--incalendar-accent);
+	text-decoration: none;
+}
+
+/* Filter bar: one menu per taxonomy (and the venues), each a list of checkboxes under a pill. */
+.incalendar-filters {
+	align-items: center;
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+	margin: 0;
+}
+
+.incalendar-filters__label {
+	font-size: 0.9em;
+	font-weight: 700;
+}
+
+.incalendar-filter {
+	position: relative;
+}
+
+.incalendar-filter__summary {
+	align-items: center;
+	border: 1px solid var(--incalendar-border);
+	border-radius: 999px;
+	cursor: pointer;
+	display: inline-flex;
+	font-size: 0.9em;
+	font-weight: 600;
+	gap: 0.4em;
+	line-height: 1.3;
+	list-style: none;
+	padding: 0.45em 1.1em;
+	user-select: none;
+}
+
+.incalendar-filter__summary::-webkit-details-marker {
+	display: none;
+}
+
+.incalendar-filter__summary::after {
+	border-bottom: 2px solid currentColor;
+	border-right: 2px solid currentColor;
+	content: "";
+	height: 0.4em;
+	transform: translateY(-0.15em) rotate(45deg);
+	width: 0.4em;
+}
+
+.incalendar-filter[open] > .incalendar-filter__summary::after {
+	transform: translateY(0.1em) rotate(-135deg);
+}
+
+.incalendar-filter__summary:hover,
+.incalendar-filter[open] > .incalendar-filter__summary {
+	background: var(--incalendar-tint);
+	border-color: var(--incalendar-accent);
+}
+
+.incalendar-filter__summary:focus-visible {
+	outline: 2px solid var(--incalendar-accent);
+	outline-offset: 2px;
+}
+
+/* How many are ticked, on the pill. */
+.incalendar-filter__count {
+	background: var(--incalendar-accent);
+	border-radius: 999px;
+	color: var(--incalendar-accent-contrast);
+	font-size: 0.8em;
+	line-height: 1.5;
+	min-width: 1.5em;
+	padding: 0 0.4em;
+	text-align: center;
+}
+
+/* The list of options, over the page like the "Add to calendar" menu. */
+.incalendar-filter__menu {
+	background: #fff;
+	border: 1px solid var(--incalendar-border);
+	border-radius: 12px;
+	box-shadow: 0 8px 24px rgba(20, 24, 60, 0.14);
+	left: 0;
+	margin-top: 0.4em;
+	max-height: 18em;
+	max-width: calc(100vw - 2em);
+	min-width: 14em;
+	overflow-y: auto;
+	padding: 0.4em 0;
+	position: absolute;
+	top: 100%;
+	z-index: 20;
+}
+
+.incalendar-wrap .incalendar-filter__options {
+	margin: 0;
+	padding: 0;
+}
+
+.incalendar-filter__option {
+	align-items: center;
+	cursor: pointer;
+	display: flex;
+	font-size: 0.9em;
+	gap: 0.6em;
+	padding: 0.45em 1em;
+	white-space: nowrap;
+}
+
+.incalendar-filter__option:hover {
+	background: var(--incalendar-tint);
+}
+
+.incalendar-filter__option input {
+	accent-color: var(--incalendar-accent);
+	margin: 0;
+}
+
+/* A menu that would run past the right edge opens from its right instead (the script decides). */
+.incalendar-filter--end > .incalendar-filter__menu {
+	left: auto;
+	right: 0;
+}
+
+/* The All events link block: on its own above the event, or inside the details box. */
+.incalendar-part--back-link .incalendar-single-back {
+	margin: 0;
+}
+
+.incalendar-single-back-lead {
+	margin: 0 0 1.25em;
+}
+
+/* Two rows of one block, the categories and the site's own taxonomies for one, keep their distance. */
+.incalendar-part .incalendar-detail + .incalendar-detail {
+	margin-top: 1.15em;
+}
+
+.incalendar-part-link {
+	font-weight: 600;
+}
+
+/* What is chosen: a chip per value, each a link that drops it, and Clear. */
+.incalendar-selections {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em 0.75em;
+	margin: -0.5em 0 1.25em;
+}
+
+.incalendar-selections__label {
+	font-size: 0.85em;
+	font-weight: 700;
+}
+
+.incalendar-wrap .incalendar-selections__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4em;
+}
+
+.incalendar-selection {
+	align-items: center;
+	border: 1px solid var(--incalendar-border);
+	border-radius: 999px;
+	color: inherit;
+	display: inline-flex;
+	font-size: 0.85em;
+	font-weight: 600;
+	gap: 0.5em;
+	padding: 0.25em 0.75em 0.25em 0.9em;
+	text-decoration: none;
+}
+
+.incalendar-selection:hover {
+	background: var(--incalendar-tint);
+	border-color: var(--incalendar-accent);
+	text-decoration: none;
+}
+
+.incalendar-selection__x {
+	color: var(--incalendar-muted);
+	font-size: 0.9em;
+}
+
+.incalendar-selection:hover .incalendar-selection__x {
+	color: var(--incalendar-accent);
+}
+
+.incalendar-filter-go {
+	background: var(--incalendar-accent);
+	border: 0;
+	border-radius: 999px;
+	color: var(--incalendar-accent-contrast);
+	cursor: pointer;
+	font: inherit;
+	font-size: 0.85em;
+	font-weight: 600;
+	padding: 0.4em 1em;
+}
+
+/* While an AJAX swap is in flight. */
+.incalendar-wrap.incalendar-loading {
+	opacity: 0.55;
+	pointer-events: none;
+	transition: opacity 0.15s ease;
+}
+
+.incalendar-switcher-item {
+	border-radius: 999px;
+	color: inherit;
+	font-size: 0.85em;
+	font-weight: 600;
+	padding: 0.35em 1.1em;
+	text-decoration: none;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.incalendar-switcher-item:hover {
+	background: rgba(255, 255, 255, 0.6);
+}
+
+.incalendar-switcher-item.is-active {
+	background: var(--incalendar-accent);
+	color: var(--incalendar-accent-contrast);
+	text-decoration: none;
+}
+
+/* Upcoming | Past, right above the list's events: a smaller twin of the view
+   switcher, at the end of a row of its own. */
+.incalendar-scope-nav {
+	background: var(--incalendar-tint);
+	border-radius: 999px;
+	display: flex;
+	gap: 2px;
+	margin: 0 0 1em;
+	margin-inline-start: auto;
+	padding: 3px;
+	width: fit-content;
+}
+
+.incalendar-scope-item {
+	border-radius: 999px;
+	color: inherit;
+	font-size: 0.8em;
+	font-weight: 600;
+	padding: 0.3em 1em;
+	text-decoration: none;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.incalendar-scope-item:hover {
+	background: rgba(255, 255, 255, 0.6);
+}
+
+.incalendar-scope-item.is-active {
+	background: var(--incalendar-accent);
+	color: var(--incalendar-accent-contrast);
+	text-decoration: none;
+}
+
+/* ----------------------------------------------------------------- List */
+
+/* .incalendar-wrap prefix: must outrank the .incalendar-wrap li reset above. */
+.incalendar-wrap .incalendar-list-item {
+	align-items: center;
+	border: 1px solid var(--incalendar-border);
+	border-radius: 14px;
+	display: flex;
+	gap: 1.1em;
+	margin-bottom: 0.85em !important;
+	padding: 0.9em 1.15em;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+/* The box the title's link stretches over (below), wherever the card is
+   printed: related events may sit outside .incalendar-wrap, in a theme's template. */
+.incalendar-list-item {
+	position: relative;
+}
+
+.incalendar-list-item:hover {
+	border-color: var(--incalendar-accent);
+	box-shadow: 0 4px 16px rgba(20, 24, 60, 0.08);
+	transform: translateY(-1px);
+}
+
+/* Left column: featured image, or the date badge when there is none. */
+.incalendar-list-media {
+	display: block;
+	flex: 0 0 auto;
+	line-height: 0;
+	text-decoration: none;
+}
+
+/* The image and the date badge are one size, the badge's padding included,
+   so the text of every card starts at the same place. In em, the badge's
+   unit, so its month and day fit at any font size. */
+.incalendar-list-media img,
+.incalendar-list-media .incalendar-date-badge {
+	border-radius: 12px;
+	box-sizing: border-box;
+	height: 4.5em;
+	width: 4.5em;
+}
+
+.incalendar-list-media img {
+	display: block;
+	object-fit: cover;
+}
+
+.incalendar-list-body {
+	display: grid;
+	gap: 0.25em;
+	min-width: 0;
+}
+
+.incalendar-list-item .incalendar-date {
+	color: var(--incalendar-accent);
+	font-size: 0.78em;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.incalendar-list-item .incalendar-title {
+	color: inherit;
+	font-size: 1.15em;
+	font-weight: 700;
+	line-height: 1.3;
+	position: static;
+	text-decoration: none;
+}
+
+.incalendar-list-item .incalendar-title:hover {
+	color: var(--incalendar-accent);
+}
+
+/* The whole card opens the event, as its hover promises: the title's link
+   stretches over the card, so a click anywhere on it is a click on the link. */
+.incalendar-list-item .incalendar-title::after {
+	border-radius: 14px;
+	bottom: 0;
+	content: "";
+	left: 0;
+	position: absolute;
+	right: 0;
+	top: 0;
+}
+
+/* The keyboard focus ring goes round the card, which is where the link is.
+   Its color has a fallback: --incalendar-accent is set on .incalendar-wrap only. */
+.incalendar-list-item .incalendar-title:focus-visible {
+	outline: none;
+}
+
+.incalendar-list-item .incalendar-title:focus-visible::after {
+	outline: 2px solid var(--incalendar-accent, #4652b1);
+	outline-offset: 2px;
+}
+
+.incalendar-list-meta {
+	align-items: center;
+	color: var(--incalendar-muted);
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 0.9em;
+	gap: 0.35em 1.4em;
+}
+
+.incalendar-list-meta .incalendar-venue,
+.incalendar-list-meta .incalendar-cost {
+	align-items: center;
+	display: inline-flex;
+	gap: 0.4em;
+}
+
+.incalendar-list-meta .incalendar-detail-icon {
+	flex: 0 0 auto;
+	height: 1em;
+	opacity: 0.75;
+	width: 1em;
+}
+
+@media (max-width: 480px) {
+	.incalendar-list-media img,
+	.incalendar-list-media .incalendar-date-badge {
+		height: 4em;
+		width: 4em;
+	}
+}
+
+/* -------------------------------------------------------- Month nav bar */
+
+/* The arrows at the row's two ends; between them the month's menu, or the day's
+   date, and the link back to this month or today, which drops to a line of its
+   own when the row cannot hold it. */
+.incalendar-month-nav {
+	align-items: center;
+	display: grid;
+	gap: 0.5em;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	margin-bottom: 0.9em;
+}
+
+.incalendar-month-nav__center {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+	justify-content: space-between;
+	min-width: 0;
+}
+
+/* The menu or the date is centered between the arrows, and the link back to this month
+   or today sits at its end. In a narrow calendar they are centered together, and may wrap. */
+.incalendar-month-nav__center > :first-child {
+	margin-inline: auto;
+}
+
+.incalendar-month-nav strong {
+	font-size: 1.2em;
+}
+
+.incalendar-month-nav .incalendar-nav-today {
+	background: var(--incalendar-tint);
+	border-color: transparent;
+	white-space: nowrap;
+}
+
+.incalendar-month-nav a {
+	border: 1px solid var(--incalendar-border);
+	border-radius: 999px;
+	color: inherit;
+	font-size: 0.85em;
+	font-weight: 600;
+	padding: 0.3em 0.95em;
+	text-decoration: none;
+}
+
+.incalendar-month-nav a:hover {
+	background: var(--incalendar-tint);
+	border-color: var(--incalendar-accent);
+}
+
+/* ------------------------------------------------------------ Month grid */
+
+.incalendar-month {
+	border: 1px solid var(--incalendar-border);
+	border-collapse: separate;
+	border-radius: var(--incalendar-radius);
+	border-spacing: 0;
+	overflow: hidden;
+	table-layout: fixed;
+	width: 100%;
+}
+
+.incalendar-month th {
+	background: var(--incalendar-tint);
+	border: 0;
+	border-bottom: 1px solid var(--incalendar-border);
+	color: var(--incalendar-muted);
+	font-size: 0.72em;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	padding: 0.7em 0.5em;
+	text-align: left;
+	text-transform: uppercase;
+}
+
+.incalendar-month td {
+	background: transparent;
+	border: 0;
+	border-bottom: 1px solid var(--incalendar-border);
+	border-right: 1px solid var(--incalendar-border);
+	/* Identical geometry with or without events. */
+	height: 7em;
+	padding: 0.45em 0.4em;
+	vertical-align: top;
+}
+
+.incalendar-month td:last-child {
+	border-right: 0;
+}
+
+.incalendar-month tr:last-child td {
+	border-bottom: 0;
+}
+
+.incalendar-month .incalendar-pad {
+	background: var(--incalendar-tint);
+	opacity: 0.45;
+}
+
+.incalendar-month .incalendar-daynum {
+	color: var(--incalendar-muted);
+	display: inline-block;
+	font-size: 0.8em;
+	font-weight: 600;
+	line-height: 1.6em;
+	margin-bottom: 0.35em;
+	min-width: 1.6em;
+	text-align: center;
+}
+
+.incalendar-month .incalendar-today .incalendar-daynum {
+	background: var(--incalendar-accent);
+	border-radius: 999px;
+	color: var(--incalendar-accent-contrast);
+}
+
+/* Event chips */
+
+.incalendar-day-events {
+	display: grid;
+	gap: 3px;
+}
+
+.incalendar-chip,
+.incalendar-more {
+	background: var(--incalendar-tint);
+	border-left: 3px solid var(--incalendar-accent);
+	border-radius: 4px;
+	color: inherit;
+	display: block;
+	font-size: 0.74em;
+	font-weight: 600;
+	line-height: 1.35;
+	overflow: hidden;
+	padding: 0.3em 0.5em;
+	text-decoration: none;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.incalendar-chip:hover,
+.incalendar-more:hover {
+	background: var(--incalendar-accent);
+	color: var(--incalendar-accent-contrast);
+}
+
+.incalendar-chip-time {
+	color: var(--incalendar-muted);
+	display: block;
+	font-size: 0.9em;
+	font-weight: 500;
+}
+
+.incalendar-chip-title {
+	display: block;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.incalendar-chip:hover .incalendar-chip-time {
+	color: inherit;
+}
+
+/* Continuation of a multi-day event: quieter, no leading bar. */
+.incalendar-chip-cont {
+	border-left-color: transparent;
+	opacity: 0.72;
+}
+
+.incalendar-more {
+	background: transparent;
+	border-left-color: transparent;
+	color: var(--incalendar-muted);
+	font-weight: 700;
+}
+
+/* ------------------------------------------------------------ Utilities */
+
+/* The arrows of the navigation, the pages and the links are icons, not characters
+   (InCalendar_Views::icon()): the text's size and color, on its line whatever the theme's
+   font. */
+.incalendar-icon {
+	display: inline-block;
+	flex: none;
+	height: 1em;
+	vertical-align: -0.125em;
+	width: 1em;
+}
+
+/* Right to left, the arrows point the way the text reads; the icon of a link to
+   another site is not turned. */
+[dir="rtl"] .incalendar-icon--arrow-left,
+[dir="rtl"] .incalendar-icon--arrow-right {
+	transform: scaleX(-1);
+}
+
+/* A short link of words and an arrow: the arrow centered on the words, a small
+   gap between them. */
+.incalendar-pagination__link,
+.incalendar-single-back a,
+.incalendar-single-all a,
+.incalendar-tip-link {
+	align-items: center;
+	display: inline-flex;
+	gap: 0.35em;
+}
+
+/* The list's pages, in one row: Previous at its start, Next at its end, where it
+   stays when it is alone. */
+.incalendar-pagination {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75em 1.5em;
+	margin-top: 1em;
+}
+
+.incalendar-pagination__link--next {
+	margin-inline-start: auto;
+}
+
+.incalendar-pagination a,
+.incalendar-ical-link a {
+	color: var(--incalendar-accent);
+	font-weight: 600;
+}
+
+.incalendar-empty {
+	border: 1px dashed var(--incalendar-border);
+	border-radius: var(--incalendar-radius);
+	color: var(--incalendar-muted);
+	padding: 2em;
+	text-align: center;
+}
+
+/* A day without events: what it says, then the way to the nearest day with one,
+   a pill the size of a fingertip. */
+.incalendar-day-empty {
+	display: grid;
+	gap: 0.75em;
+	justify-items: center;
+}
+
+.incalendar-empty__text {
+	margin: 0;
+}
+
+.incalendar-day-jump {
+	background: var(--incalendar-tint);
+	border-radius: 1.35em; /* A pill on one line, a rounded box on two. */
+	box-sizing: border-box;
+	display: inline-block;
+	font-weight: 600;
+	line-height: 1.5;
+	min-height: 44px;
+	padding: 0.6em 1.1em;
+}
+
+/* On two lines, the words above and the date, with its arrow, whole below. */
+.incalendar-day-jump time {
+	white-space: nowrap;
+}
+
+/* The arrow and the no-break space beside it keep to one line: a line may break
+   before an icon even after a no-break space. */
+.incalendar-day-jump__arrow {
+	white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+	.incalendar-month td {
+		height: 4.5em;
+		padding: 0.3em 0.2em;
+	}
+	.incalendar-month th {
+		font-size: 0.6em;
+		padding: 0.5em 0.3em;
+	}
+	.incalendar-chip,
+	.incalendar-more {
+		font-size: 0.62em;
+		padding: 0.25em 0.35em;
+	}
+	.incalendar-month .incalendar-daynum {
+		font-size: 0.7em;
+	}
+}
+
+/* ------------------------------------------------- Later additions */
+
+/* Long-title containment: grid items default to min-width:auto, which
+   lets a nowrap chip stretch its track past the cell. Clamp everything. */
+.incalendar-month td {
+	overflow: hidden;
+}
+
+.incalendar-day-events li {
+	min-width: 0;
+	overflow: hidden;
+}
+
+.incalendar-chip,
+.incalendar-more {
+	max-width: 100%;
+}
+
+/* Month picker */
+
+.incalendar-month-picker {
+	align-items: center;
+	display: inline-flex;
+	gap: 6px;
+}
+
+/* The month menu is a field (.incalendar-select) drawn as a pill, in the month's type;
+   on a touch screen, and in a narrow calendar, it takes the touch height. */
+.incalendar-wrap .incalendar-month-picker .incalendar-select {
+	--incalendar-field-height: 0px;
+	--incalendar-field-padding: 0.35em 1em;
+	--incalendar-field-radius: 999px;
+	font-size: 1.05em;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.incalendar-wrap .incalendar-month-picker .incalendar-select:hover {
+	background-color: var(--incalendar-tint);
+	border-color: var(--incalendar-accent);
+}
+
+.incalendar-month-go {
+	background: var(--incalendar-accent);
+	border: 0;
+	border-radius: 999px;
+	color: var(--incalendar-accent-contrast);
+	cursor: pointer;
+	font: inherit;
+	font-size: 0.85em;
+	font-weight: 600;
+	padding: 0.4em 1em;
+}
+
+/* The arrows of the month and the day: an icon centered in its button, whatever
+   the theme's font. */
+.incalendar-nav-arrow {
+	align-items: center;
+	display: inline-flex;
+	font-size: 1em;
+	justify-content: center;
+	line-height: 1;
+}
+
+/* A touch screen: the controls of the calendar's bars take the touch height, and
+   every field's text is large enough that phones do not zoom in on it (16px, which
+   iOS Safari asks for), the search box's included. */
+@media (pointer: coarse) {
+	.incalendar-wrap .incalendar-input,
+	.incalendar-wrap .incalendar-select,
+	.incalendar-wrap .incalendar-textarea {
+		font-size: max(16px, 1em);
+	}
+	.incalendar-wrap .incalendar-search-input,
+	.incalendar-wrap .incalendar-month-picker .incalendar-select {
+		--incalendar-field-height: 44px;
+	}
+	.incalendar-wrap .incalendar-search-input {
+		font-size: max(16px, 0.9em);
+	}
+	.incalendar-filter__option {
+		min-height: 44px;
+	}
+}
+
+/* Screen-reader-only helper (theme-independent). */
+.incalendar-sr {
+	border: 0;
+	clip: rect(1px, 1px, 1px, 1px);
+	clip-path: inset(50%);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	padding: 0;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
+	word-wrap: normal;
+}
+
+/* Single event details card: date-badge hero + detail grid. Typography
+   still inherits from the theme — only layout and accents are ours. */
+
+.incalendar-single-details {
+	background: var(--incalendar-tint);
+	border: 0;
+	border-radius: 16px;
+	/* Its padding inside its width: a block theme's layout gives the box the width of the text. */
+	box-sizing: border-box;
+	font-family: inherit;
+	margin-bottom: 1.75em;
+	padding: 1.5em 1.6em;
+}
+
+.incalendar-detail-hero {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.1em;
+}
+
+.incalendar-date-badge {
+	align-items: center;
+	background: var(--incalendar-accent);
+	border-radius: 14px;
+	color: var(--incalendar-accent-contrast);
+	display: inline-flex;
+	flex: 0 0 auto;
+	flex-direction: column;
+	justify-content: center;
+	line-height: 1.15;
+	min-width: 3.4em;
+	padding: 0.5em 0.55em 0.45em;
+}
+
+.incalendar-date-badge-month {
+	font-size: 0.7em;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+.incalendar-date-badge-day {
+	font-size: 1.7em;
+	font-weight: 800;
+}
+
+.incalendar-detail-hero-when {
+	display: block;
+	font-size: 1.15em;
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+.incalendar-detail-grid {
+	display: grid;
+	gap: 1.15em 2em;
+	grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+}
+
+/* Only when a hero row sits above it (venue/organizer boxes have no hero). */
+.incalendar-detail-hero + .incalendar-detail-grid {
+	margin-top: 1.4em;
+}
+
+.incalendar-detail {
+	border: 0;
+	display: block;
+	min-width: 0;
+	padding: 0;
+}
+
+.incalendar-detail-label {
+	align-items: center;
+	color: var(--incalendar-accent);
+	display: flex;
+	font-size: 0.75em;
+	font-weight: 700;
+	gap: 0.5em;
+	letter-spacing: 0.07em;
+	margin-bottom: 0.35em;
+	text-transform: uppercase;
+}
+
+.incalendar-detail-icon {
+	flex: 0 0 auto;
+	height: 1.15em;
+	width: 1.15em;
+}
+
+.incalendar-detail-value {
+	display: block;
+	line-height: 1.55;
+}
+
+.incalendar-detail-value a {
+	color: var(--incalendar-accent);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.incalendar-detail-value a:hover {
+	text-decoration: underline;
+}
+
+.incalendar-detail-sub {
+	color: var(--incalendar-muted);
+	display: block;
+	font-size: 0.9em;
+}
+
+/* The map link on a line of its own, under the name or the address, and only as
+   wide as its words, so the rest of the line is no link. */
+.incalendar-detail-map {
+	display: block;
+	font-size: 0.9em;
+	white-space: nowrap;
+	width: fit-content;
+}
+
+/* Category and tag links read as chips, not sentences. */
+.incalendar-detail--categories .incalendar-detail-value a,
+.incalendar-detail--tags .incalendar-detail-value a,
+.incalendar-detail[class*="incalendar-detail--tax-"] .incalendar-detail-value a {
+	background: rgba(255, 255, 255, 0.65);
+	border: 1px solid var(--incalendar-border);
+	border-radius: 999px;
+	display: inline-block;
+	font-size: 0.85em;
+	margin: 0.15em 0.3em 0.15em 0;
+	padding: 0.2em 0.85em;
+}
+
+.incalendar-detail--categories .incalendar-detail-value a:hover,
+.incalendar-detail--tags .incalendar-detail-value a:hover,
+.incalendar-detail[class*="incalendar-detail--tax-"] .incalendar-detail-value a:hover {
+	border-color: var(--incalendar-accent);
+	text-decoration: none;
+}
+
+.incalendar-detail-actions {
+	margin-top: 1.5em;
+}
+
+.incalendar-ical-btn {
+	align-items: center;
+	background: var(--incalendar-accent);
+	border-radius: 999px;
+	color: var(--incalendar-accent-contrast);
+	display: inline-flex;
+	font-size: 0.9em;
+	font-weight: 600;
+	gap: 0.5em;
+	padding: 0.55em 1.35em;
+	transition: opacity 0.15s ease;
+}
+
+.incalendar-ical-btn .incalendar-detail-icon {
+	height: 1.05em;
+	width: 1.05em;
+}
+
+.incalendar-ical-btn:hover {
+	opacity: 0.85;
+	text-decoration: none !important;
+}
+
+@media (max-width: 480px) {
+	.incalendar-single-details {
+		padding: 1.15em 1.2em;
+	}
+	.incalendar-detail-grid {
+		gap: 1em;
+		grid-template-columns: 1fr;
+	}
+}
+
+/* --------------------------------- Venue/organizer pages & category archive */
+
+.incalendar-events-section {
+	margin-top: 2em;
+}
+
+.incalendar-events-heading {
+	font-size: 1.25em;
+	margin-bottom: 0.8em;
+}
+
+.incalendar-archive {
+	margin: 2em auto;
+	max-width: 960px;
+	padding: 0 1.25em;
+}
+
+.incalendar-archive-header {
+	margin-bottom: 1.5em;
+}
+
+.incalendar-archive .incalendar-term-description {
+	color: var(--incalendar-muted);
+}
+
+/* A term's page: the terms under it, as chips that open their own pages. The list
+   carries .incalendar-wrap for the tokens and the list reset, also in a block template. */
+.incalendar-wrap.incalendar-term-children {
+	margin: 1em 0 0;
+}
+
+.incalendar-wrap .incalendar-term-children__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4em;
+}
+
+.incalendar-term-child {
+	border: 1px solid var(--incalendar-border);
+	border-radius: 999px;
+	display: inline-block;
+	font-size: 0.85em;
+	font-weight: 600;
+	padding: 0.25em 0.9em;
+}
+
+/* As the collision shield does for the calendar's links: the theme's link styles stay out. */
+.incalendar-wrap .incalendar-term-child {
+	box-shadow: none !important;
+	color: inherit !important;
+	text-decoration: none !important;
+}
+
+.incalendar-wrap .incalendar-term-child:hover {
+	background: var(--incalendar-tint);
+	border-color: var(--incalendar-accent);
+}
+
+/* ----------------------------------------------------------- Venue map */
+
+.incalendar-map {
+	border-radius: 12px;
+	height: 300px;
+	margin-top: 1.4em;
+	overflow: hidden;
+	width: 100%;
+	z-index: 0; /* Leaflet panes must stay under sticky headers/tooltips. */
+}
+
+/* ------------------------------------- The page of a venue or an organizer */
+
+/* The box of a venue's and an organizer's page: their article (templates/single-venue.php and
+   single-organizer.php) inside main.incalendar-wrap. */
+.incalendar-wrap .incalendar-place {
+	margin: 0 !important;
+	padding: 0.95em 1.1em;
+	border: 1px solid var(--incalendar-border);
+	border-radius: 14px;
+	list-style: none !important;
+}
+
+/* ------------------------------------------- Add-to-calendar dropdown */
+
+.incalendar-cal-menu {
+	display: inline-block;
+	position: relative;
+}
+
+.incalendar-cal-menu > summary {
+	cursor: pointer;
+	list-style: none;
+	user-select: none;
+}
+
+.incalendar-cal-menu > summary::-webkit-details-marker {
+	display: none;
+}
+
+.incalendar-cal-caret {
+	font-size: 0.8em;
+}
+
+.incalendar-cal-options {
+	background: #fff;
+	border: 1px solid var(--incalendar-border);
+	border-radius: 12px;
+	box-shadow: 0 8px 24px rgba(20, 24, 60, 0.14);
+	left: 0;
+	list-style: none !important;
+	margin: 0.4em 0 0 !important;
+	min-width: 230px;
+	padding: 0.35em !important;
+	position: absolute;
+	top: 100%;
+	z-index: 50;
+}
+
+.incalendar-cal-options li {
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.incalendar-cal-options a {
+	border-radius: 8px;
+	color: #1d2327 !important;
+	display: block;
+	font-size: 0.9em;
+	font-weight: 500;
+	padding: 0.5em 0.8em;
+	text-decoration: none !important;
+}
+
+.incalendar-cal-options a:hover {
+	background: var(--incalendar-tint);
+	color: var(--incalendar-accent) !important;
+}
+
+.incalendar-subscribe {
+	margin-top: 1.25em;
+}
+
+/* ------------------------------------------ Month-view event hover card */
+
+.incalendar-tip {
+	background: #fff;
+	border: 1px solid rgba(20, 24, 60, 0.12);
+	border-radius: 14px;
+	box-shadow: 0 10px 30px rgba(20, 24, 60, 0.18);
+	color: #1d2327;
+	overflow: hidden;
+	position: absolute;
+	width: 280px;
+	z-index: 9999;
+}
+
+.incalendar-tip-img {
+	display: block;
+	height: 130px;
+	object-fit: cover;
+	width: 100%;
+}
+
+.incalendar-tip-body {
+	display: grid;
+	gap: 0.3em;
+	padding: 0.9em 1em 1em;
+}
+
+.incalendar-tip-date {
+	color: var(--incalendar-accent, #4652b1);
+	font-size: 0.72em;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+
+.incalendar-tip-title {
+	font-size: 1em;
+	line-height: 1.3;
+}
+
+.incalendar-tip-desc {
+	color: rgba(20, 24, 60, 0.65);
+	font-size: 0.85em;
+	line-height: 1.5;
+	margin: 0;
+}
+
+.incalendar-tip-link {
+	color: var(--incalendar-accent, #4652b1);
+	font-size: 0.85em;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.incalendar-tip-link:hover {
+	text-decoration: underline;
+}
+
+/* ------------------------------------------- Theme collision shield
+ *
+ * The calendar renders inside arbitrary themes, and most themes style
+ * `.entry-content a` (color, underline, hover) aggressively enough to
+ * overpower the component rules above. This block re-asserts every
+ * token-driven color on interactive elements with .incalendar-wrap specificity
+ * AND !important, so the tokens (and Customizer overrides) always win.
+ *
+ * Themes that intentionally want to restyle these should override the
+ * tokens (--incalendar-accent etc.) or use the incalendar/ template overrides —
+ * not fight these selectors.
+ */
+
+.incalendar-wrap .incalendar-switcher-item,
+.incalendar-wrap .incalendar-scope-item,
+.incalendar-wrap .incalendar-month-nav a,
+.incalendar-wrap .incalendar-chip,
+.incalendar-wrap .incalendar-list-item .incalendar-title,
+.incalendar-wrap .incalendar-card .incalendar-title {
+	color: inherit !important;
+	text-decoration: none !important;
+	box-shadow: none !important; /* Some themes underline links via box-shadow. */
+}
+
+.incalendar-wrap .incalendar-more {
+	color: var(--incalendar-muted) !important;
+	text-decoration: none !important;
+	box-shadow: none !important;
+}
+
+.incalendar-wrap .incalendar-switcher-item.is-active,
+.incalendar-wrap .incalendar-scope-item.is-active {
+	background: var(--incalendar-accent) !important;
+	color: var(--incalendar-accent-contrast) !important;
+}
+
+.incalendar-wrap .incalendar-switcher-item:not(.is-active):hover,
+.incalendar-wrap .incalendar-scope-item:not(.is-active):hover {
+	background: rgba(255, 255, 255, 0.6) !important;
+}
+
+.incalendar-wrap .incalendar-list-item .incalendar-title:hover,
+.incalendar-wrap .incalendar-card:hover .incalendar-title {
+	color: var(--incalendar-accent) !important;
+}
+
+.incalendar-wrap .incalendar-list-item .incalendar-date,
+.incalendar-wrap .incalendar-card .incalendar-date {
+	color: var(--incalendar-accent) !important;
+}
+
+.incalendar-wrap .incalendar-chip:hover,
+.incalendar-wrap .incalendar-more:hover {
+	background: var(--incalendar-accent) !important;
+	color: var(--incalendar-accent-contrast) !important;
+}
+
+.incalendar-wrap .incalendar-month .incalendar-today .incalendar-daynum {
+	background: var(--incalendar-accent) !important;
+	color: var(--incalendar-accent-contrast) !important;
+}
+
+/* A narrow month's day is a button: a theme's button styles stay off it. */
+.incalendar-wrap .incalendar-day-pick {
+	background: transparent !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	color: inherit !important;
+	text-decoration: none !important;
+}
+
+.incalendar-wrap .incalendar-day--chosen .incalendar-day-pick {
+	background: var(--incalendar-tint) !important;
+}
+
+.incalendar-wrap .incalendar-pagination a,
+.incalendar-wrap .incalendar-ical-link a,
+.incalendar-wrap .incalendar-detail-value a,
+.incalendar-wrap .incalendar-day-jump {
+	color: var(--incalendar-accent) !important;
+	text-decoration: none !important;
+	box-shadow: none !important;
+}
+
+.incalendar-wrap .incalendar-detail-value a:hover {
+	text-decoration: underline !important;
+}
+
+.incalendar-wrap .incalendar-day-jump:hover {
+	background: var(--incalendar-accent);
+	color: var(--incalendar-accent-contrast) !important;
+}
+
+.incalendar-wrap .incalendar-detail-label {
+	color: var(--incalendar-accent) !important;
+}
+
+.incalendar-wrap .incalendar-month-go {
+	background: var(--incalendar-accent) !important;
+	color: var(--incalendar-accent-contrast) !important;
+}
+
+.incalendar-wrap .incalendar-ical-btn {
+	background: var(--incalendar-accent) !important;
+	color: var(--incalendar-accent-contrast) !important;
+	text-decoration: none !important;
+	box-shadow: none !important;
+}
+
+.incalendar-wrap .incalendar-detail--categories .incalendar-detail-value a,
+.incalendar-wrap .incalendar-detail--tags .incalendar-detail-value a,
+.incalendar-wrap .incalendar-detail[class*="incalendar-detail--tax-"] .incalendar-detail-value a {
+	color: inherit !important;
+}
+
+/* Borders: themes love resetting table/link/list borders, which removes the
+ * month-grid cell lines and clips the nav pills. Enforce ours. */
+
+.incalendar-wrap .incalendar-month {
+	border: 1px solid var(--incalendar-border) !important;
+}
+
+.incalendar-wrap .incalendar-month th {
+	border: 0 !important;
+	border-bottom: 1px solid var(--incalendar-border) !important;
+}
+
+.incalendar-wrap .incalendar-month td {
+	border: 0 !important;
+	border-bottom: 1px solid var(--incalendar-border) !important;
+	border-right: 1px solid var(--incalendar-border) !important;
+}
+
+.incalendar-wrap .incalendar-month td:last-child {
+	border-right: 0 !important;
+}
+
+.incalendar-wrap .incalendar-month tr:last-child td {
+	border-bottom: 0 !important;
+}
+
+.incalendar-wrap .incalendar-month-nav a {
+	border: 1px solid var(--incalendar-border) !important;
+}
+
+.incalendar-wrap .incalendar-month-nav a:hover {
+	border-color: var(--incalendar-accent) !important;
+}
+
+.incalendar-wrap .incalendar-month-picker select {
+	border: 1px solid var(--incalendar-field-border, currentColor) !important;
+}
+
+.incalendar-wrap .incalendar-month-picker select:hover {
+	border-color: var(--incalendar-accent) !important;
+}
+
+.incalendar-wrap .incalendar-list-item {
+	border: 1px solid var(--incalendar-border) !important;
+}
+
+.incalendar-wrap .incalendar-list-item:hover {
+	border-color: var(--incalendar-accent) !important;
+}
+
+.incalendar-wrap .incalendar-card {
+	border: 1px solid var(--incalendar-border) !important;
+}
+
+.incalendar-wrap .incalendar-card:hover {
+	border-color: var(--incalendar-accent) !important;
+}
+
+.incalendar-wrap .incalendar-empty {
+	border: 1px dashed var(--incalendar-border) !important;
+}
+
+.incalendar-wrap .incalendar-single-details {
+	border: 0 !important;
+}
+
+.incalendar-wrap .incalendar-detail {
+	border: 0 !important;
+}
+
+/* ------------------------------------------------ Single event template */
+
+/* The event's own page: a narrower column than the archive, like an article. */
+.incalendar-single-event {
+	max-width: 800px;
+}
+
+.incalendar-single-header {
+	margin-bottom: 1.5em;
+}
+
+.incalendar-single-back {
+	margin: 0 0 1em;
+}
+
+.incalendar-single-title {
+	margin: 0;
+}
+
+.incalendar-single-media {
+	margin: 0 0 1.5em;
+}
+
+.incalendar-single-media img {
+	border-radius: 12px;
+	height: auto;
+	max-width: 100%;
+}
+
+/* The next events, set apart from the event's content. The whole margin: the
+   section carries .incalendar-wrap, whose bottom margin would pad out the details box. */
+.incalendar-single-more {
+	border-top: 1px solid var(--incalendar-border);
+	margin: 3em 0 0;
+	padding-top: 2em;
+}
+
+.incalendar-single-all {
+	margin: 1em 0 0;
+}
+
+/* ------------------------------------------------- Event layout blocks */
+
+/* The details box built from its parts: the groups of the "Event layout"
+   keep the box's look; the flow layout's own spacing stays out of the grid. */
+.incalendar-detail-grid > * {
+	margin-block-start: 0;
+}
+
+.incalendar-single-details > .incalendar-part + .incalendar-part,
+.incalendar-single-details > .incalendar-part + .incalendar-detail-grid,
+.incalendar-single-details > .incalendar-detail-grid + .incalendar-part {
+	margin-top: 1.4em;
+}
+
+/* What a part shows in the editor while the event lacks its data, or for
+   what only the site can draw (the map, the next events). */
+.incalendar-part-empty .incalendar-detail-value,
+.incalendar-part-placeholder {
+	color: var(--incalendar-muted);
+}
+
+.incalendar-part-placeholder {
+	border: 1px dashed var(--incalendar-border);
+	border-radius: 12px;
+	padding: 1em 1.2em;
+}
+
+/* ------------------------------------------------ Related events as cards */
+
+/* Up to three across, as many as the block's own width holds, not the
+   window's: in a column, a sidebar or on a phone the cards wrap rather than
+   shrink. A card is at least 10em wide (the whole width when that is less),
+   and at least 28% of it, so a fourth never fits.
+   The title's link stretches over the card, as on a list card, and every
+   rule of that link is unscoped, like the list card's. */
+.incalendar-cards {
+	display: grid;
+	gap: 1.25em;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(10em, 28%)), 1fr));
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* .incalendar-wrap prefix: must outrank the .incalendar-wrap ul and li reset above, and a
+   theme's indent of the lists in its content (.entry-content ul li). No
+   overflow: hidden on the card, which would clip the focus ring drawn round
+   it (below): the media rounds its own corners. */
+.incalendar-wrap .incalendar-cards {
+	margin: 0;
+	padding: 0;
+}
+
+.incalendar-wrap .incalendar-card {
+	border: 1px solid var(--incalendar-border);
+	border-radius: 14px;
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.incalendar-card {
+	position: relative;
+}
+
+.incalendar-card:hover {
+	border-color: var(--incalendar-accent);
+	box-shadow: 0 4px 16px rgba(20, 24, 60, 0.08);
+	transform: translateY(-1px);
+}
+
+/* Overflow hidden: an aspect ratio holds only then, whatever the image's own size.
+   The top corners follow the card's: its 14px radius less its 1px border. */
+.incalendar-card-media {
+	aspect-ratio: 16 / 9;
+	background: var(--incalendar-tint);
+	border-radius: 13px 13px 0 0;
+	display: block;
+	line-height: 0;
+	overflow: hidden;
+}
+
+.incalendar-card-media img {
+	display: block;
+	height: 100%;
+	object-fit: cover;
+	width: 100%;
+}
+
+.incalendar-card-date {
+	align-items: center;
+	background: var(--incalendar-accent);
+	color: var(--incalendar-accent-contrast);
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	justify-content: center;
+	line-height: 1.1;
+}
+
+.incalendar-card-date .incalendar-date-badge-month {
+	font-size: 0.85em;
+}
+
+.incalendar-card-date .incalendar-date-badge-day {
+	font-size: 2.4em;
+}
+
+/* A word longer than the card's width (a compound, an address) wraps inside it. */
+.incalendar-card-body {
+	display: grid;
+	gap: 0.3em;
+	overflow-wrap: anywhere;
+	padding: 0.9em 1.1em 1.1em;
+}
+
+.incalendar-card .incalendar-date {
+	color: var(--incalendar-accent);
+	font-size: 0.75em;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.incalendar-card .incalendar-title {
+	color: inherit;
+	font-size: 1.05em;
+	font-weight: 700;
+	line-height: 1.3;
+	position: static;
+	text-decoration: none;
+}
+
+.incalendar-card:hover .incalendar-title {
+	color: var(--incalendar-accent);
+}
+
+.incalendar-card .incalendar-title::after {
+	border-radius: 14px;
+	bottom: 0;
+	content: "";
+	left: 0;
+	position: absolute;
+	right: 0;
+	top: 0;
+}
+
+/* The keyboard focus ring goes round the card, as on a list card: nothing
+   clips it, since the card has no overflow: hidden. */
+.incalendar-card .incalendar-title:focus-visible {
+	outline: none;
+}
+
+.incalendar-card .incalendar-title:focus-visible::after {
+	outline: 2px solid var(--incalendar-accent, #4652b1);
+	outline-offset: 2px;
+}
+
+/* ------------------------------------------------------ Registration */
+
+/* The registration form, framed like the details box: the theme's type, the accent on
+   the button, the box's border tokens. */
+.incalendar-registration {
+	border: 1px solid var(--incalendar-border);
+	border-radius: var(--incalendar-radius);
+	padding: 1.25em 1.4em;
+}
+
+/* Themes give elements a display of their own; a hidden part of the form stays hidden. */
+.incalendar-registration [hidden] {
+	display: none !important;
+}
+
+.incalendar-registration__title {
+	margin: 0 0 0.75em;
+}
+
+.incalendar-registration__status {
+	font-weight: 600;
+	margin: 0;
+}
+
+.incalendar-registration__form {
+	display: grid;
+	gap: 1em;
+}
+
+.incalendar-registration__field {
+	display: grid;
+	gap: 0.3em;
+	margin: 0;
+}
+
+.incalendar-registration__field input,
+.incalendar-registration__field select,
+.incalendar-registration__field .incalendar-select-wrap {
+	box-sizing: border-box;
+	max-width: 100%;
+	width: 100%;
+}
+
+.incalendar-registration__seat {
+	border: 1px solid var(--incalendar-border);
+	border-radius: 8px;
+	display: grid;
+	gap: 0.75em;
+	margin: 0;
+	padding: 0.75em 1em 1em;
+}
+
+.incalendar-registration__seat legend {
+	font-weight: 600;
+	padding: 0 0.3em;
+}
+
+.incalendar-registration__live:focus {
+	outline: none;
+}
+
+.incalendar-registration__note,
+.incalendar-registration__privacy {
+	color: var(--incalendar-muted);
+	font-size: 0.9em;
+	margin: 0;
+}
+
+/* The trap for bots: clipped where it stands, as .incalendar-sr hides words, so no offset widens a
+   right-to-left page; out of the keyboard order and hidden from screen readers by its markup. */
+.incalendar-registration__trap {
+	clip: rect(0 0 0 0);
+	clip-path: inset(50%);
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
+}
+
+.incalendar-registration__submit {
+	background: var(--incalendar-accent);
+	border: 0;
+	border-radius: 999px;
+	color: var(--incalendar-accent-contrast);
+	cursor: pointer;
+	font: inherit;
+	font-weight: 600;
+	padding: 0.6em 1.4em;
+}
+
+.incalendar-registration__submit[aria-disabled="true"] {
+	cursor: progress;
+	opacity: 0.7;
+}
+
+.incalendar-registration__message {
+	border-left: 4px solid;
+	margin: 0 0 1em;
+	padding: 0.5em 0.9em;
+}
+
+.incalendar-registration__message--success {
+	border-left-color: var(--incalendar-accent);
+}
+
+.incalendar-registration__message--error {
+	border-left-color: var(--incalendar-alert);
+}
+
+/* "Your registration": what a registration's own link shows in place of the event's
+   content, framed like the form. */
+.incalendar-my-registration {
+	border: 1px solid var(--incalendar-border);
+	border-radius: var(--incalendar-radius);
+	padding: 1.25em 1.4em;
+}
+
+.incalendar-my-registration__title {
+	margin: 0 0 0.75em;
+}
+
+.incalendar-my-registration__message {
+	border-left: 4px solid var(--incalendar-accent);
+	margin: 0 0 1em;
+	padding: 0.5em 0.9em;
+}
+
+.incalendar-my-registration__message--canceled {
+	border-left-color: var(--incalendar-alert);
+}
+
+.incalendar-my-registration__details {
+	display: grid;
+	gap: 0.75em;
+	margin: 0 0 1em;
+}
+
+.incalendar-my-registration__details dt {
+	color: var(--incalendar-muted);
+	font-size: 0.9em;
+}
+
+.incalendar-my-registration__details dd {
+	margin: 0;
+}
+
+.incalendar-my-registration__attendees li + li {
+	margin-top: 0.2em;
+}
+
+.incalendar-my-registration__join {
+	margin: 0 0 1em;
+}
+
+/* The link is a button: the theme's link color and underline would hide it on the
+   accent. Its icon centered on its words. */
+.incalendar-wrap .incalendar-my-registration__join-link {
+	align-items: center;
+	background: var(--incalendar-accent);
+	border-radius: 999px;
+	color: var(--incalendar-accent-contrast) !important;
+	display: inline-flex;
+	font-weight: 600;
+	gap: 0.35em;
+	padding: 0.6em 1.4em;
+	text-decoration: none !important;
+}
+
+.incalendar-my-registration__notes {
+	margin: 0.6em 0 0;
+}
+
+.incalendar-my-registration__toggle {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.incalendar-my-registration__confirm {
+	margin: 0.75em 0 0;
+}
+
+.incalendar-my-registration__confirm p {
+	margin: 0 0 0.75em;
+}
+
+.incalendar-my-registration__button {
+	background: transparent;
+	border: 1px solid var(--incalendar-alert);
+	border-radius: 999px;
+	color: var(--incalendar-alert);
+	cursor: pointer;
+	font: inherit;
+	font-weight: 600;
+	padding: 0.6em 1.4em;
+}
+
+/* ------------------------------------- Event status and featured events */
+
+/* Token-driven, like the details box: --incalendar-alert draws both statuses, and the
+   label always carries the word. The hover card lives outside .incalendar-wrap, hence
+   the fallback there. */
+.incalendar-title-row {
+	align-items: baseline;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.2em 0.5em;
+}
+
+.incalendar-status,
+.incalendar-tip-status {
+	border: 1px solid;
+	border-radius: 999px;
+	color: var(--incalendar-alert, #b32d2e);
+	display: inline-block;
+	font-size: 0.72em;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	line-height: 1.45;
+	padding: 0 0.55em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+.incalendar-tip-status {
+	justify-self: start;
+}
+
+/* In the month the label has a line of its own, above the title, so the title keeps
+   the whole width of its line: in a narrow cell each is cut short, neither hides the other. */
+.incalendar-chip .incalendar-status {
+	box-sizing: border-box;
+	display: block;
+	font-size: 0.9em;
+	letter-spacing: 0.02em;
+	margin: 0.15em 0;
+	max-width: 100%;
+	overflow: hidden;
+	padding: 0 0.4em;
+	text-overflow: ellipsis;
+	width: fit-content;
+}
+
+.incalendar-featured-mark {
+	color: var(--incalendar-accent);
+	display: inline-flex;
+}
+
+.incalendar-featured-mark .incalendar-detail-icon {
+	height: 0.9em;
+	width: 0.9em;
+}
+
+.incalendar-chip .incalendar-featured-mark {
+	margin-right: 0.25em;
+	vertical-align: -0.1em;
+}
+
+/* A hovered chip takes the accent as its background: the star and the label take its text color. */
+.incalendar-wrap .incalendar-chip:hover .incalendar-status,
+.incalendar-wrap .incalendar-chip:hover .incalendar-featured-mark {
+	color: inherit;
+}
+
+/* After the collision shield's border rule, at the same specificity. */
+.incalendar-wrap .incalendar-list-item--featured {
+	border-left: 4px solid var(--incalendar-accent) !important;
+}
+
+/* A related event's card, on its top edge; its media's corners follow the
+   border's inner curve: 14px less 1px across, less 4px down. */
+.incalendar-wrap .incalendar-card--featured {
+	border-top: 4px solid var(--incalendar-accent) !important;
+}
+
+.incalendar-wrap .incalendar-card--featured .incalendar-card-media {
+	border-radius: 13px 13px 0 0 / 10px 10px 0 0;
+}
+
+.incalendar-wrap .incalendar-chip--featured {
+	font-weight: 700;
+}
+
+.incalendar-status-notice {
+	border: 1px solid var(--incalendar-alert);
+	border-left-width: 4px;
+	border-radius: 0 12px 12px 0;
+	margin: 0 0 1.5em;
+	padding: 0.9em 1.15em;
+}
+
+.incalendar-status-notice__label {
+	align-items: center;
+	color: var(--incalendar-alert);
+	display: flex;
+	font-weight: 700;
+	gap: 0.4em;
+	margin: 0;
+}
+
+.incalendar-status-notice__reason {
+	margin: 0.35em 0 0;
+}
+
+/* --------------------------------------------- Previous and next events */
+
+/* Layout only: the links keep the theme's link color. */
+.incalendar-event-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75em 1.5em;
+	justify-content: space-between;
+	margin: 2em 0 0;
+}
+
+.incalendar-event-nav__link--next {
+	margin-inline-start: auto;
+	text-align: end;
+}
+
+/* ---------------------------------------------------- A narrow calendar */
+
+/* The view's box is a container: below 32em (about 580px in 18px type), a phone
+   or a narrow column, the bar above the month and the day is laid out for touch,
+   and a list card puts its title across the card.
+   A browser without container queries (Safari before 16, Chrome before 105,
+   Firefox before 110) takes the same rules, kept identical, from the window's
+   width instead, below 37.5em. A list of events printed outside the calendar
+   (a venue's or a term's list in a theme's template, the related events of an
+   event) is a container too, so its cards take the narrow layout as well. */
+.incalendar-calendar-body,
+.incalendar-events-section {
+	container: incalendar-calendar / inline-size;
+}
+
+/* A narrow month shows each day with events as a button with a dot per event,
+   and lists the chosen day's events under the grid; a wide one keeps the chips.
+   The button's rules name its table and wrapper, so a theme's own button rules
+   ([type=button], .elementor-kit-7 button), which print after this sheet, do not
+   show it on a wide calendar or lay it out on a narrow one. */
+.incalendar-wrap .incalendar-month .incalendar-day-pick,
+.incalendar-month-agenda {
+	display: none;
+}
+
+@container incalendar-calendar (max-width: 32em) {
+	.incalendar-month-nav {
+		align-items: start;
+		gap: 0.25em;
+	}
+	.incalendar-month-nav__center {
+		gap: 0.25em;
+		justify-content: center;
+	}
+	.incalendar-month-nav__center > :first-child {
+		margin-inline: 0;
+	}
+	.incalendar-month-nav .incalendar-nav-arrow,
+	.incalendar-month-nav .incalendar-nav-today,
+	.incalendar-month-nav strong {
+		align-items: center;
+		box-sizing: border-box;
+		display: inline-flex;
+		justify-content: center;
+		min-height: 44px;
+	}
+	.incalendar-month-nav .incalendar-nav-arrow {
+		padding: 0;
+		width: 2.4em;
+	}
+	.incalendar-month-nav strong {
+		font-size: 1.05em;
+		text-align: center;
+	}
+	.incalendar-month-picker {
+		flex: 1 1 auto;
+		flex-wrap: wrap;
+		justify-content: center;
+		min-width: 0;
+	}
+	.incalendar-wrap .incalendar-month-picker .incalendar-select-wrap {
+		min-width: 0;
+		width: 100%;
+	}
+	.incalendar-wrap .incalendar-month-picker .incalendar-select {
+		--incalendar-field-height: 44px;
+		--incalendar-field-padding: 0.35em 0.6em;
+		font-size: max(16px, 0.9em);
+		min-width: 0;
+		padding-inline-end: 1.6em;
+		width: 100%;
+	}
+	.incalendar-wrap .incalendar-month-picker .incalendar-select-wrap::after {
+		inset-inline-end: 0.6em;
+	}
+	.incalendar-month th {
+		font-size: 0.6em;
+		letter-spacing: 0;
+		padding: 0.5em 0;
+		text-align: center;
+	}
+	.incalendar-month td {
+		height: 3em;
+		padding: 0;
+		text-align: center;
+	}
+	.incalendar-month .incalendar-daynum {
+		font-size: 0.75em;
+		margin: 0.55em 0 0;
+	}
+	.incalendar-month .incalendar-has-events .incalendar-daynum,
+	.incalendar-month .incalendar-day-events {
+		display: none;
+	}
+	.incalendar-wrap .incalendar-month .incalendar-day-pick {
+		align-items: center;
+		box-sizing: border-box;
+		cursor: pointer;
+		display: flex;
+		flex-direction: column;
+		font: inherit;
+		gap: 0.3em;
+		justify-content: flex-start;
+		letter-spacing: normal;
+		line-height: 1;
+		margin: 0;
+		min-height: 44px;
+		padding: 0.55em 0 0.4em;
+		text-transform: none;
+		width: 100%;
+	}
+	.incalendar-wrap .incalendar-month .incalendar-day-pick:focus-visible {
+		outline: 2px solid var(--incalendar-accent);
+		outline-offset: -2px;
+	}
+	.incalendar-day-pick__num {
+		border-radius: 999px;
+		font-size: 0.75em;
+		font-weight: 600;
+		line-height: 1.6em;
+		min-width: 1.6em;
+	}
+	.incalendar-today .incalendar-day-pick__num {
+		background: var(--incalendar-accent);
+		color: var(--incalendar-accent-contrast);
+	}
+	.incalendar-day--chosen .incalendar-day-pick__num {
+		box-shadow: 0 0 0 2px var(--incalendar-accent);
+	}
+	.incalendar-day-dots {
+		align-items: center;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px;
+		justify-content: center;
+		max-width: 100%;
+	}
+	.incalendar-dot {
+		background: var(--incalendar-accent);
+		border-radius: 50%;
+		flex: none;
+		height: 6px;
+		width: 6px;
+	}
+	.incalendar-dot--canceled,
+	.incalendar-dot--postponed {
+		background: transparent;
+		box-shadow: inset 0 0 0 1.5px var(--incalendar-accent);
+	}
+	.incalendar-dot-more {
+		color: var(--incalendar-muted);
+		font-size: 0.6em;
+		font-weight: 700;
+	}
+	.incalendar-month-agenda {
+		display: block;
+		margin-top: 1.25em;
+	}
+	.incalendar-month-agenda__title {
+		font-size: 1.05em;
+		margin: 0 0 0.75em;
+	}
+	.incalendar-empty {
+		padding: 1.25em 1em;
+	}
+	/* A list card, in the list, the day and the chosen day's events: the image, or
+	   the date badge, beside the date, and the title and the meta row across the
+	   card, instead of a column beside the image where every line wrapped. The body's
+	   box dissolves, so its date, title and meta are the grid's own items; the
+	   title's link still stretches over the card, which stays its positioned box. */
+	.incalendar-wrap .incalendar-list-item {
+		display: grid;
+		gap: 0.35em 0.75em;
+		grid-template-areas:
+			"media date"
+			"title title"
+			"meta meta";
+		grid-template-columns: 3.5em minmax(0, 1fr);
+	}
+	.incalendar-list-media {
+		grid-area: media;
+	}
+	.incalendar-list-media img,
+	.incalendar-list-media .incalendar-date-badge {
+		border-radius: 10px;
+		height: 3.5em;
+		width: 3.5em;
+	}
+	.incalendar-list-media .incalendar-date-badge {
+		padding: 0.3em 0.35em;
+	}
+	.incalendar-list-body {
+		display: contents;
+	}
+	.incalendar-list-item .incalendar-date {
+		grid-area: date;
+	}
+	.incalendar-list-item .incalendar-title,
+	.incalendar-list-item .incalendar-title-row {
+		grid-area: title;
+	}
+	.incalendar-list-meta {
+		grid-area: meta;
+	}
+}
+
+@supports not (container-type: inline-size) {
+	@media (max-width: 37.5em) {
+		.incalendar-month-nav {
+			align-items: start;
+			gap: 0.25em;
+		}
+		.incalendar-month-nav__center {
+			gap: 0.25em;
+			justify-content: center;
+		}
+		.incalendar-month-nav__center > :first-child {
+			margin-inline: 0;
+		}
+		.incalendar-month-nav .incalendar-nav-arrow,
+		.incalendar-month-nav .incalendar-nav-today,
+		.incalendar-month-nav strong {
+			align-items: center;
+			box-sizing: border-box;
+			display: inline-flex;
+			justify-content: center;
+			min-height: 44px;
+		}
+		.incalendar-month-nav .incalendar-nav-arrow {
+			padding: 0;
+			width: 2.4em;
+		}
+		.incalendar-month-nav strong {
+			font-size: 1.05em;
+			text-align: center;
+		}
+		.incalendar-month-picker {
+			flex: 1 1 auto;
+			flex-wrap: wrap;
+			justify-content: center;
+			min-width: 0;
+		}
+		.incalendar-wrap .incalendar-month-picker .incalendar-select-wrap {
+			min-width: 0;
+			width: 100%;
+		}
+		.incalendar-wrap .incalendar-month-picker .incalendar-select {
+			--incalendar-field-height: 44px;
+			--incalendar-field-padding: 0.35em 0.6em;
+			font-size: max(16px, 0.9em);
+			min-width: 0;
+			padding-inline-end: 1.6em;
+			width: 100%;
+		}
+		.incalendar-wrap .incalendar-month-picker .incalendar-select-wrap::after {
+			inset-inline-end: 0.6em;
+		}
+		.incalendar-month th {
+			font-size: 0.6em;
+			letter-spacing: 0;
+			padding: 0.5em 0;
+			text-align: center;
+		}
+		.incalendar-month td {
+			height: 3em;
+			padding: 0;
+			text-align: center;
+		}
+		.incalendar-month .incalendar-daynum {
+			font-size: 0.75em;
+			margin: 0.55em 0 0;
+		}
+		.incalendar-month .incalendar-has-events .incalendar-daynum,
+		.incalendar-month .incalendar-day-events {
+			display: none;
+		}
+		.incalendar-wrap .incalendar-month .incalendar-day-pick {
+			align-items: center;
+			box-sizing: border-box;
+			cursor: pointer;
+			display: flex;
+			flex-direction: column;
+			font: inherit;
+			gap: 0.3em;
+			justify-content: flex-start;
+			letter-spacing: normal;
+			line-height: 1;
+			margin: 0;
+			min-height: 44px;
+			padding: 0.55em 0 0.4em;
+			text-transform: none;
+			width: 100%;
+		}
+		.incalendar-wrap .incalendar-month .incalendar-day-pick:focus-visible {
+			outline: 2px solid var(--incalendar-accent);
+			outline-offset: -2px;
+		}
+		.incalendar-day-pick__num {
+			border-radius: 999px;
+			font-size: 0.75em;
+			font-weight: 600;
+			line-height: 1.6em;
+			min-width: 1.6em;
+		}
+		.incalendar-today .incalendar-day-pick__num {
+			background: var(--incalendar-accent);
+			color: var(--incalendar-accent-contrast);
+		}
+		.incalendar-day--chosen .incalendar-day-pick__num {
+			box-shadow: 0 0 0 2px var(--incalendar-accent);
+		}
+		.incalendar-day-dots {
+			align-items: center;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 2px;
+			justify-content: center;
+			max-width: 100%;
+		}
+		.incalendar-dot {
+			background: var(--incalendar-accent);
+			border-radius: 50%;
+			flex: none;
+			height: 6px;
+			width: 6px;
+		}
+		.incalendar-dot--canceled,
+		.incalendar-dot--postponed {
+			background: transparent;
+			box-shadow: inset 0 0 0 1.5px var(--incalendar-accent);
+		}
+		.incalendar-dot-more {
+			color: var(--incalendar-muted);
+			font-size: 0.6em;
+			font-weight: 700;
+		}
+		.incalendar-month-agenda {
+			display: block;
+			margin-top: 1.25em;
+		}
+		.incalendar-month-agenda__title {
+			font-size: 1.05em;
+			margin: 0 0 0.75em;
+		}
+		.incalendar-empty {
+			padding: 1.25em 1em;
+		}
+		/* A list card, in the list, the day and the chosen day's events: the image, or
+		   the date badge, beside the date, and the title and the meta row across the
+		   card, instead of a column beside the image where every line wrapped. The body's
+		   box dissolves, so its date, title and meta are the grid's own items; the
+		   title's link still stretches over the card, which stays its positioned box. */
+		.incalendar-wrap .incalendar-list-item {
+			display: grid;
+			gap: 0.35em 0.75em;
+			grid-template-areas:
+				"media date"
+				"title title"
+				"meta meta";
+			grid-template-columns: 3.5em minmax(0, 1fr);
+		}
+		.incalendar-list-media {
+			grid-area: media;
+		}
+		.incalendar-list-media img,
+		.incalendar-list-media .incalendar-date-badge {
+			border-radius: 10px;
+			height: 3.5em;
+			width: 3.5em;
+		}
+		.incalendar-list-media .incalendar-date-badge {
+			padding: 0.3em 0.35em;
+		}
+		.incalendar-list-body {
+			display: contents;
+		}
+		.incalendar-list-item .incalendar-date {
+			grid-area: date;
+		}
+		.incalendar-list-item .incalendar-title,
+		.incalendar-list-item .incalendar-title-row {
+			grid-area: title;
+		}
+		.incalendar-list-meta {
+			grid-area: meta;
+		}
+	}
+}
+
+/* Forced colors (Windows High Contrast): backgrounds and shadows go, so a day's dots,
+   the ring of a canceled or postponed one, the day listed and today are drawn in the
+   system's colors instead. Outside the narrow blocks, which stay identical. */
+@media (forced-colors: active) {
+	.incalendar-dot {
+		background: CanvasText;
+		forced-color-adjust: none;
+	}
+	.incalendar-dot--canceled,
+	.incalendar-dot--postponed {
+		background: Canvas;
+		border: 1.5px solid CanvasText;
+		box-shadow: none;
+		box-sizing: border-box;
+	}
+	.incalendar-wrap .incalendar-day--chosen .incalendar-day-pick {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+	.incalendar-today .incalendar-day-pick__num {
+		border: 1px solid CanvasText;
+	}
+}
